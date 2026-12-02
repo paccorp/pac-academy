@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAC Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#ffffff;--paper:#f5f8fb;--card:#ffffff;--ink:#1b2b3d;--mute:#5a6a7b;--line:#e2e8ef;
+--or:#e86b1c;--or2:#c85410;--bl:#00a8e0;--bl2:#0083b3;--navy:#1e3a5f;--sky:#eaf6fd;--warm:#fff2e8;--ok:#1e8a52;--bad:#c93b30;
+--sh:0 1px 2px rgba(16,40,70,.06),0 10px 28px rgba(16,40,70,.07)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai","Prompt",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Prompt,"IBM Plex Sans Thai",sans-serif;line-height:1.18;text-wrap:balance;margin:0;font-weight:600}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(22px,2.8vw,30px)}h3{font-size:18px}
+p{margin:0}a{color:var(--bl2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(26px,4vw,52px) 0}
+.paper{background:var(--paper)}
+.mute{color:var(--mute)}.small{font-size:14px}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand img{height:34px;width:auto}
+.brand b{font:600 18px Prompt,sans-serif;border-left:1px solid var(--line);padding-left:10px}
+.nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav a{flex:none;padding:9px 13px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:500;font-size:15px}
+.nav a:hover{color:var(--ink)}.nav a.on{background:var(--sky);color:var(--ink)}
+.nav a.adm{color:var(--or2)}
+.me{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 5px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;min-height:40px;max-width:280px}
+.me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me i{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--or),var(--bl));color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--or);color:#fff;font:600 16px "IBM Plex Sans Thai",sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+.btn:hover{filter:brightness(1.06)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.nv{background:var(--navy)}.btn.gh{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn.red{background:var(--bad)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:15px}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero{position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);align-items:center;padding-block:clamp(26px,5vw,60px)}
+.hero p.lead{font-size:18px;color:var(--mute);margin:16px 0 24px;max-width:34em}
+.ring{position:absolute;right:-180px;top:-140px;width:680px;height:680px;border-radius:50%;border:56px solid transparent;background:conic-gradient(from 200deg,var(--or),#f5a623 18%,transparent 34%,transparent 52%,var(--bl) 70%,var(--bl)) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);opacity:.16;pointer-events:none}
+.loopbox{position:relative;background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--sh);padding:clamp(10px,2vw,22px)}
+.loop{width:100%;height:auto;display:block}
+.loop text{font-family:"IBM Plex Sans Thai",sans-serif;fill:var(--ink)}
+.loop .t{font:600 18px Prompt,sans-serif}.loop .s{font-size:14.5px;fill:var(--mute)}
+.flow{stroke-dasharray:7 13;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-40}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px;max-width:520px}
+.stats b{display:block;font:700 30px Prompt,sans-serif;color:var(--or)}
+.stats span{font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:22px}
+.ac{position:relative;display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card);text-decoration:none;color:var(--ink);min-height:150px}
+.ac .n{font:700 15px Prompt,sans-serif;color:var(--mute)}
+.ac h3{font-size:17px}.ac p{font-size:14px;color:var(--mute);flex:1}
+.ac.open{border-color:#f0b48e;box-shadow:var(--sh)}.ac.open .n{color:var(--or)}
+a.ac:hover{transform:translateY(-2px);transition:transform .15s}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--paper);color:var(--mute);width:fit-content;white-space:nowrap}
+.chip.go{background:var(--warm);color:var(--or2)}.chip.bl{background:var(--sky);color:var(--bl2)}.chip.ok{background:#e3f4ea;color:var(--ok)}.chip.wait{background:#fbf1d6;color:#8a6500}.chip.bad{background:#fbe5e3;color:var(--bad)}
+.feat{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-radius:24px;overflow:hidden;background:var(--navy);color:#fff;margin-bottom:clamp(26px,4vw,44px);text-decoration:none}
+.feat .ph{position:relative;min-height:280px;background:#2d4f78}
+.feat .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;display:block}
+.feat .in{padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.feat p{color:#d6e2ef}.feat .chip{background:rgba(255,255,255,.12);color:#fff}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:10px}.crumb a{color:var(--mute)}
+.bar{height:12px;border-radius:999px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--or),#f5a623 45%,var(--bl))}
+.path{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.dot{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:700 18px Prompt,sans-serif;background:var(--paper);color:var(--mute);border:2px solid var(--line)}
+.step.done .dot{background:var(--or);border-color:var(--or);color:#fff}.step.lock{opacity:.62}
+.step h3{font-size:18px}.step p{font-size:14px;color:var(--mute)}
+.mhead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
+.vbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#0b1520}
+.vbox.tall{aspect-ratio:9/16}
+.vbox iframe,.vbox video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.vbox.miss{display:grid;place-items:center;color:#cfd9e4;font-size:14px;padding:16px;text-align:center}
+.side{border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--card)}
+.side img{width:100%;height:auto;border-radius:12px;background:var(--paper);display:block}
+.keys{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.keys li{position:relative;padding-left:28px}
+.keys li::before{content:"";position:absolute;left:4px;top:9px;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--or),var(--bl))}
+.sec{margin-top:34px}.sec>h2{margin-bottom:14px}
+.md h2.mh{margin:34px 0 14px}.md .para{margin:10px 0;max-width:62em}.md .loopbox,.md .copx,.md .tbl,.md .series,.md .steps4{margin-top:12px}
+.note{font-size:14px;color:var(--mute);background:var(--paper);border-radius:14px;padding:12px 14px;margin-top:12px}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.steps4>div{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--card)}
+.steps4>div>b{display:block;font:700 26px Prompt,sans-serif;color:var(--or)}
+.steps4 p{font-size:14px;color:var(--mute)}.steps4 p b{display:block;font:600 18px Prompt,sans-serif;color:var(--ink);margin:2px 0 6px}
+.case{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;border-radius:18px;padding:18px 20px;background:var(--warm)}
+.case .big{font:700 clamp(24px,3.2vw,34px) Prompt,sans-serif;color:var(--or2);white-space:nowrap}
+.copx{border:1px solid var(--line);border-radius:18px;padding:18px;background:var(--card)}
+.copbar{display:flex;height:42px;border-radius:12px;overflow:hidden;margin:12px 0 8px}
+.copbar span{display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;white-space:nowrap;transition:flex-grow .25s}
+input[type=range]{width:100%;accent-color:var(--or);height:32px}
+.series{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.series figure{flex:none;width:min(230px,62vw);margin:0;scroll-snap-align:start}
+.series figcaption{font-size:14px;margin-top:8px}.series figcaption b{display:block;font-family:Prompt,sans-serif;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute);background:var(--paper)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.scroll{overflow-x:auto}
+.q{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card);margin:14px 0 0}
+.q h3{font-size:17px;line-height:1.45;font-family:"IBM Plex Sans Thai",sans-serif;font-weight:600}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin-top:8px;cursor:pointer;border:1.5px solid transparent;background:var(--paper)}
+.q label:hover{border-color:var(--line)}
+.q input{width:20px;height:20px;margin-top:3px;accent-color:var(--or);flex:none}
+.q label.right{border-color:var(--ok);background:#eaf6ef}.q label.wrong{border-color:var(--bad);background:#fbeceb}
+.why{font-size:14px;color:var(--mute);margin-top:10px}
+.score{display:flex;gap:22px;align-items:center;flex-wrap:wrap;border-radius:22px;padding:22px;background:var(--sky)}
+.score .big{font:700 52px Prompt,sans-serif;color:var(--or)}
+.search,.inp{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.search{max-width:520px;border-radius:999px;padding:0 18px}
+textarea.inp{padding:10px 14px;min-height:110px;resize:vertical;line-height:1.5}
+textarea.inp.md{min-height:300px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+details{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-top:10px}
+summary{cursor:pointer;padding:14px 18px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";font:600 22px Prompt,sans-serif;color:var(--or);line-height:1}
+details[open] summary::after{content:"–"}
+details>div{padding:0 18px 16px;color:var(--mute)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.fchip{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.fchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.res{border-radius:18px;padding:20px;background:var(--warm);display:flex;flex-direction:column;gap:10px}
+.res b.disp{font-size:24px;color:var(--or2)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--card)}
+.tile b{display:block;font:700 32px Prompt,sans-serif}.tile span{font-size:14px;color:var(--mute)}
+.qbars{display:grid;gap:8px;margin-top:10px}
+.qb{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.qb .tr{height:10px;border-radius:999px;background:var(--paper);position:relative;overflow:hidden}
+.qb .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.cert{max-width:820px;margin:0 auto;border-radius:24px;padding:clamp(26px,5vw,54px);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);text-align:center;position:relative;overflow:hidden}
+.cert::before{content:"";position:absolute;inset:auto -120px -160px auto;width:360px;height:360px;border-radius:50%;border:34px solid var(--bl);opacity:.12}
+.cert::after{content:"";position:absolute;inset:-160px auto auto -120px;width:360px;height:360px;border-radius:50%;border:34px solid var(--or);opacity:.12}
+.cert img{height:54px}.cert .nm{font:700 clamp(28px,4.5vw,42px) Prompt,sans-serif;color:var(--or);margin:16px 0 6px}
+.modal{position:fixed;inset:0;background:rgba(10,22,36,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal[hidden]{display:none}
+.box{width:min(460px,100%);background:var(--card);border-radius:22px;padding:24px;box-shadow:var(--sh);max-height:92vh;overflow:auto}
+.box label,.fld>label{display:block;font-weight:600;margin:14px 0 6px;font-size:15px}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:1em}
+.codein{letter-spacing:.5em;font:600 26px Prompt,sans-serif;text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;z-index:60;box-shadow:var(--sh);font-size:15px;max-width:min(560px,92vw)}
+.toast[hidden]{display:none}
+.loading{display:grid;place-items:center;min-height:60vh;color:var(--mute)}
+.spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--or);animation:sp 1s linear infinite;margin:0 auto 12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.atabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+.atabs a{padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px}
+.atabs a.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.alay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.alist tr{cursor:pointer}.alist tr:hover td{background:var(--paper)}.alist tr.sel td{background:var(--sky)}
+.form{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card);position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto}
+.fld{margin-bottom:6px}.fld .hint{font-size:13px;color:var(--mute);margin-top:4px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:14px}.chk input{width:22px;height:22px;accent-color:var(--or)}
+.medrow{display:flex;gap:8px}.medrow .inp{flex:1}
+.filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mute);font-size:14px;margin-top:40px}
+@media(max-width:900px){.hero .wrap,.mhead,.feat,.pick,.alay{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ring{display:none}.form{position:static;max-height:none}}
+@media(max-width:600px){.brand b{display:none}.top .wrap{gap:8px;padding-block:6px}.nav{order:3;flex-basis:100%}.me{max-width:200px}.step{grid-template-columns:44px minmax(0,1fr)}.step>.btn,.step>a.btn,.step>button{grid-column:1/-1}.dot{width:42px;height:42px}.case{grid-template-columns:minmax(0,1fr)}.feat .ph{min-height:200px}.stats{gap:10px}.stats b{font-size:26px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#home"><img id="logoImg" alt="PAC regenerating energy" hidden><span id="logoTxt" style="font:700 22px Prompt,sans-serif;color:#e86b1c">PAC</span><b>Academy</b></a>
+  <nav class="nav" id="nav"></nav>
+  <button class="me" id="meBtn" type="button"><i id="meIni">?</i><span id="meName">เข้าสู่ระบบ</span></button>
+</div></header>
+<main id="main"><div class="loading"><div><div class="spin"></div>กำลังโหลด PAC Academy…</div></div></main>
+<footer><div class="wrap row" style="justify-content:space-between">
+  <span id="footName">PAC Academy · PAC Corporation (Thailand) Co., Ltd.</span>
+  <span id="footContact"></span>
+</div></footer>
+<div class="modal" id="dlg" hidden><div class="box" id="dlgBox" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+{
+let LOGO='';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>(n===''||n==null||isNaN(Number(n)))?'—':Number(n).toLocaleString('th-TH');
+const TK='pacacademy.token';
+const A={cfg:null,me:null,token:'',quiz:{},answers:{},review:{},report:null,reportCourse:'',adm:{table:'',rows:null,key:'',sel:null,q:'',info:null,del:false},ui:{faqQ:'',libQ:'',filter:'ทั้งหมด',pick:{},cop:4},pending:null};
+try{A.token=localStorage.getItem(TK)||''}catch(e){}
+
+const API_URL='https://script.google.com/macros/s/AKfycby7pv94-HS5tWecMc0vT9M9I_5pIaQI0dJDUa08a2J0YGif1rx4Hr_q_7octfwQJYF1Uw/exec';
+function call(action,payload){
+  return new Promise((res,rej)=>{
+    const done=r=>{
+      if(r&&r.ok)return res(r.data);
+      const msg=(r&&r.error)||'เกิดข้อผิดพลาด';
+      if(msg==='SESSION_EXPIRED'){setToken('');A.me=null;meChip();openLogin();return rej(new Error('กรุณาเข้าสู่ระบบอีกครั้ง'))}
+      rej(new Error(msg));
+    };
+    const fail=e=>rej(new Error((e&&e.message)||'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'));
+    if(window.google&&google.script&&google.script.run){
+      return google.script.run.withSuccessHandler(done).withFailureHandler(fail).api(action,payload||{},A.token||'');
+    }
+    // hosted outside Google: plain POST without cookies (works for people signed in to several Google accounts)
+    fetch(API_URL,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action,payload:payload||{},token:A.token||''})})
+      .then(r=>{if(!r.ok)throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ('+r.status+')');return r.json()})
+      .then(done,()=>fail(new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองรีเฟรชหน้าอีกครั้ง')));
+  });
+}
+function setToken(t){A.token=t||'';try{t?localStorage.setItem(TK,t):localStorage.removeItem(TK)}catch(e){}}
+let toastT=null;
+function toast(t){const n=$('#toast');n.textContent=t;n.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>n.hidden=true,4200)}
+async function load(){
+  const c=await call('config');
+  if(c.sessionExpired)setToken('');
+  A.cfg=c;A.me=c.me;
+  const u=imgURL('pac-logo.png');if(u&&u!==LOGO){LOGO=u;$('#logoImg').src=u;$('#logoImg').hidden=false;$('#logoTxt').hidden=true}
+}
+
+const S=()=>A.cfg.settings||{};
+const courses=()=>A.cfg.courses||[];
+const course=id=>courses().find(c=>String(c.id)===String(id));
+const mod=id=>(A.cfg.modules||[]).find(m=>String(m.id)===String(id));
+const cmods=c=>(c.modules||[]).map(mod).filter(Boolean);
+const prog=cid=>(A.me&&A.me.progress&&A.me.progress[cid])||{};
+const res=cid=>(A.me&&A.me.results&&A.me.results[cid])||{};
+const done=(cid,mid)=>!!prog(cid)[mid];
+const nDone=c=>cmods(c).filter(m=>done(c.id,m.id)).length;
+const passMark=c=>Math.ceil((c.quiz_count||0)*(Number(c.pass_percent)||S().pass_percent||80)/100);
+function pctDone(c){if(!A.me)return 0;const r=res(c.id),t=cmods(c).length+2;return Math.round(((r.pre?1:0)+nDone(c)+(r.post?1:0))/t*100)}
+function cur(){return (location.hash||'#home').slice(1)}
+function go(h){if(cur()===h)render();else location.hash=h}
+function media(v){
+  v=String(v||'').trim();if(!v)return null;
+  const map=(A.cfg&&A.cfg.media)||{};
+  if(map[v])return {drive:map[v]};
+  let m=v.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]{20,})/);if(m)return {drive:m[1]};
+  m=v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);if(m)return {yt:m[1]};
+  if(/^https:\/\//.test(v))return {url:v};
+  return {miss:v};
+}
+function videoHTML(v,tall){
+  const r=media(v),cls='vbox'+(tall?' tall':'');if(!r)return '';
+  if(r.drive)return `<div class="${cls}"><iframe src="https://drive.google.com/file/d/${r.drive}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="วิดีโอ"></iframe></div>`;
+  if(r.yt)return `<div class="${cls}"><iframe src="https://www.youtube-nocookie.com/embed/${r.yt}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="วิดีโอ"></iframe></div>`;
+  if(r.url)return `<div class="${cls}"><video controls preload="metadata" playsinline src="${esc(r.url)}"></video></div>`;
+  return `<div class="${cls} miss">ยังไม่พบไฟล์ ${esc(r.miss)} ในโฟลเดอร์สื่อ</div>`;
+}
+function imgURL(v){const r=media(v);if(!r)return '';if(r.drive)return `https://drive.google.com/thumbnail?id=${r.drive}&sz=w1600`;if(r.url)return r.url;return ''}
+
+function loopSVG(){
+  const seg=(d,c)=>`<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="16" stroke-linecap="round"/><path class="flow" d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+  const node=(x,y,n,c)=>`<circle cx="${x}" cy="${y}" r="27" fill="#fff" stroke="${c}" stroke-width="4"/><text x="${x}" y="${y+7}" text-anchor="middle" class="t" style="font-size:20px;fill:${c}">${n}</text>`;
+  return `<svg class="loop" viewBox="0 0 640 450" role="img" aria-label="วงจรการทำงานของ Heat Pump 4 ขั้น">
+  <defs><linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e86b1c"/><stop offset="1" stop-color="#00a8e0"/></linearGradient></defs>
+  ${seg('M190 220 V130 Q190 90 230 90 H320','#00a8e0')}${seg('M320 90 H410 Q450 90 450 130 V220','#e86b1c')}${seg('M450 220 V310 Q450 350 410 350 H320','#f08a3e')}${seg('M320 350 H230 Q190 350 190 310 V220','#00a8e0')}
+  ${node(190,220,1,'#00a8e0')}${node(320,90,2,'#e86b1c')}${node(450,220,3,'#e86b1c')}${node(320,350,4,'#00a8e0')}
+  <text x="320" y="30" text-anchor="middle" class="t">Compressor</text><text x="320" y="52" text-anchor="middle" class="s">อัดไอให้แน่น อุณหภูมิพุ่งสูง</text>
+  <text x="152" y="210" text-anchor="end" class="t">Evaporator</text><text x="152" y="232" text-anchor="end" class="s">ดูดความร้อน</text><text x="152" y="251" text-anchor="end" class="s">จากอากาศ</text>
+  <text x="488" y="210" class="t">Heat Exchanger</text><text x="488" y="232" class="s">ถ่ายความร้อนให้น้ำ</text>
+  <text x="320" y="404" text-anchor="middle" class="t">Expansion Valve</text><text x="320" y="426" text-anchor="middle" class="s">ลดแรงดัน น้ำยาเย็นลง วนรอบใหม่</text>
+  <g stroke="#00a8e0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"><path d="M40 290 q14 -10 28 0 t28 0 t28 0"/><path d="M52 312 q14 -10 28 0 t28 0 t28 0"/><path d="M40 334 q14 -10 28 0 t28 0 t28 0"/></g>
+  <text x="40" y="372" class="s">อากาศรอบตัว 25°C</text>
+  <rect x="512" y="250" width="70" height="96" rx="16" fill="url(#tank)" opacity=".9"/><rect x="524" y="262" width="46" height="8" rx="4" fill="#fff" opacity=".7"/>
+  <text x="547" y="372" text-anchor="middle" class="t" style="fill:#e86b1c">น้ำร้อน 60°C</text>
+  <text x="320" y="214" text-anchor="middle" class="t" style="font-size:34px;fill:#e86b1c">COP ≈ 4</text>
+  <text x="320" y="242" text-anchor="middle" class="s">ไฟ 1 หน่วย → ร้อน 4 หน่วย</text></svg>`;
+}
+function frenergySVG(){
+  return `<svg class="loop" viewBox="0 0 640 230" role="img" aria-label="Frenergy ดักความร้อนจากน้ำยาแอร์มาทำน้ำร้อน">
+  <defs><linearGradient id="ft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e86b1c"/><stop offset="1" stop-color="#f5a623"/></linearGradient></defs>
+  <path d="M110 115 H260" stroke="#e86b1c" stroke-width="5" class="flow" fill="none"/><path d="M380 115 H530" stroke="#f08a3e" stroke-width="5" class="flow" fill="none"/>
+  <path d="M570 150 V200 H70 V150" stroke="#00a8e0" stroke-width="5" class="flow" fill="none"/>
+  <rect x="20" y="60" width="96" height="96" rx="18" fill="#fff" stroke="#1e3a5f" stroke-width="3"/><text x="68" y="104" text-anchor="middle" class="t">แอร์</text><text x="68" y="126" text-anchor="middle" class="s">Compressor</text>
+  <rect x="262" y="40" width="116" height="140" rx="22" fill="url(#ft)"/><text x="320" y="104" text-anchor="middle" class="t" style="fill:#fff">Frenergy</text><text x="320" y="126" text-anchor="middle" class="s" style="fill:#fff">น้ำร้อนใช้งาน</text>
+  <rect x="524" y="60" width="96" height="96" rx="18" fill="#fff" stroke="#00a8e0" stroke-width="3"/><text x="572" y="104" text-anchor="middle" class="t">คอยล์ร้อน</text><text x="572" y="126" text-anchor="middle" class="s">ระบายเบาลง</text>
+  <text x="185" y="98" text-anchor="middle" class="s">น้ำยาร้อนจัด</text><text x="455" y="98" text-anchor="middle" class="s">ความร้อนที่เหลือ</text>
+  <text x="320" y="222" text-anchor="middle" class="s">น้ำยาไหลกลับเข้าระบบแอร์ตามเดิม</text></svg>`;
+}
+function widget(name){
+  if(name==='heatpump-cycle')return `<div class="loopbox">${loopSVG()}</div>`;
+  if(name==='frenergy-flow')return `<div class="loopbox">${frenergySVG()}</div>`;
+  if(name==='cop-slider')return `<div class="copx"><label for="cop">COP = <b id="copv">${A.ui.cop.toFixed(1)}</b> · ความร้อนที่ได้ต่อไฟฟ้า 1 หน่วย</label><input type="range" id="cop" min="1" max="6" step="0.1" value="${A.ui.cop}"><div class="copbar" id="copbar"></div><p class="small mute" id="copt"></p></div>`;
+  return '';
+}
+function drawCop(){
+  const c=A.ui.cop,b=$('#copbar');if(!b)return;
+  b.innerHTML=`<span style="flex-grow:1;background:var(--or)">ไฟฟ้า 1</span><span style="flex-grow:${(c-1).toFixed(2)};background:var(--bl)">${c>1.4?'จากอากาศ '+(c-1).toFixed(1):''}</span>`;
+  $('#copv').textContent=c.toFixed(1);
+  $('#copt').textContent=c<=1.05?'COP 1 เท่ากับเครื่องทำน้ำร้อนไฟฟ้า: ไฟ 1 หน่วยได้ความร้อน 1 หน่วย':`ได้ความร้อน ${c.toFixed(1)} หน่วย ใช้ไฟน้อยกว่าเครื่องทำน้ำร้อนไฟฟ้าราว ${Math.round((1-1/c)*100)}% สำหรับความร้อนเท่ากัน`;
+}
+
+function inline(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')}
+function mdTable(rows){
+  const cells=r=>r.replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim());
+  const body=rows.filter(r=>!/^\|?\s*:?-{3,}/.test(r)).map(cells);if(!body.length)return '';
+  const head=body.shift(),isNum=x=>/^[\d.,–\-<>~ %]+$/.test(x)&&/\d/.test(x);
+  return `<div class="tbl scroll"><table><thead><tr>${head.map((h,i)=>`<th${body.length&&body.every(r=>isNum(r[i]||''))?' class="r"':''}>${inline(h)}</th>`).join('')}</tr></thead><tbody>${body.map(r=>`<tr>${head.map((_,i)=>`<td${isNum(r[i]||'')?' class="r"':''}>${inline(r[i]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function md(src){
+  const L=String(src||'').replace(/\r/g,'').split('\n');let out='',i=0;
+  const special=/^(## |### |\[\[|@short |\||- |\d+\. |> )/;
+  while(i<L.length){
+    const l=L[i].trim();
+    if(!l){i++;continue}
+    if(l.startsWith('## ')){out+=`<h2 class="mh">${inline(l.slice(3))}</h2>`;i++;continue}
+    if(l.startsWith('### ')){out+=`<h3 style="margin:22px 0 10px">${inline(l.slice(4))}</h3>`;i++;continue}
+    const w=l.match(/^\[\[([a-z-]+)\]\]$/);if(w){out+=widget(w[1]);i++;continue}
+    if(l.startsWith('@short ')){const it=[];while(i<L.length&&L[i].trim().startsWith('@short ')){it.push(L[i].trim().slice(7).split('|').map(x=>x.trim()));i++}
+      out+=`<div class="series">${it.map(x=>`<figure>${videoHTML(x[2],true)}<figcaption><b>${inline(x[0]||'')}</b><span class="mute">${inline(x[1]||'')}</span></figcaption></figure>`).join('')}</div>`;continue}
+    if(l.startsWith('|')){const r=[];while(i<L.length&&L[i].trim().startsWith('|')){r.push(L[i].trim());i++}out+=mdTable(r);continue}
+    if(/^- /.test(l)){const it=[];while(i<L.length&&/^- /.test(L[i].trim())){it.push(L[i].trim().slice(2));i++}out+=`<ul class="keys">${it.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`;continue}
+    if(/^\d+\. /.test(l)){const it=[];while(i<L.length&&/^\d+\. /.test(L[i].trim())){it.push(L[i].trim().replace(/^\d+\. /,''));i++}out+=`<div class="steps4">${it.map((x,k)=>`<div><b>${k+1}</b><p>${inline(x)}</p></div>`).join('')}</div>`;continue}
+    if(l.startsWith('> ')){out+=`<p class="note">${inline(l.slice(2))}</p>`;i++;continue}
+    const p=[];while(i<L.length&&L[i].trim()&&!special.test(L[i].trim())){p.push(L[i].trim());i++}
+    out+=`<p class="para">${inline(p.join(' '))}</p>`;
+  }
+  return `<div class="md">${out}</div>`;
+}
+
+function navHTML(){
+  const r=cur();
+  const items=[['home','หน้าแรก'],['courses','คอร์สเรียน'],['library','คลังความรู้'],['faq','FAQ และกรณีศึกษา']];
+  if(A.me&&A.me.isAdmin)items.push(['report','รายงานผล','adm'],['admin','จัดการระบบ','adm']);
+  const act=r.split('-')[0];
+  const map={c:'courses',m:'courses',pre:'courses',post:'courses',cert:'courses',a:'home'};
+  const on=map[act]||act;
+  $('#nav').innerHTML=items.map(([h,t,c])=>`<a href="#${h}" class="${on===h?'on ':''}${c||''}">${t}</a>`).join('');
+}
+function meChip(){
+  const m=A.me;
+  $('#meName').textContent=m?(m.name||m.email):'เข้าสู่ระบบ';
+  $('#meIni').textContent=m?((m.name||m.email).trim()[0]||'?').toUpperCase():'?';
+}
+const DLG={step:'email',email:'',err:'',busy:false};
+function openLogin(next){if(next)A.pending=next;DLG.step=A.me&&!A.me.name?'profile':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
+function openAccount(){DLG.step=A.me?'account':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
+function closeDlg(){$('#dlg').hidden=true}
+function focusDlg(){setTimeout(()=>{const f=$('#dlgBox input,#dlgBox select');if(f)f.focus()},40)}
+function drawDlg(){
+  const st=S(),b=$('#dlgBox'),busy=DLG.busy?' disabled':'';
+  const deps=(st.departments||[]).map(d=>`<option${A.me&&A.me.department===d?' selected':''}>${esc(d)}</option>`).join('');
+  const profileForm=`<label for="pName">ชื่อ-นามสกุล</label><input class="inp" id="pName" maxlength="80" autocomplete="name" value="${esc(A.me&&A.me.name||'')}">
+    <label for="pDept">ฝ่าย</label><select class="inp" id="pDept">${deps}</select>`;
+  if(DLG.step==='email')b.innerHTML=`<form data-f="email"><h2 style="font-size:24px">เข้าสู่ระบบ ${esc(st.site_name||'PAC Academy')}</h2>
+    <p class="mute small" style="margin-top:6px">ใช้อีเมลอะไรก็ได้ เช่น Gmail หรืออีเมลบริษัท ระบบจะส่งรหัส 6 หลักไปให้ ไม่ต้องตั้งรหัสผ่าน</p>
+    <label for="lEmail">อีเมล</label><input class="inp" id="lEmail" type="email" autocomplete="email" required value="${esc(DLG.email)}">
+    <p class="err">${esc(DLG.err)}</p>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn gh sm" type="button" data-act="close">ยกเลิก</button><button class="btn sm" type="submit"${busy}>${DLG.busy?'กำลังส่ง…':'ส่งรหัสเข้าสู่ระบบ'}</button></div></form>`;
+  if(DLG.step==='code')b.innerHTML=`<form data-f="code"><h2 style="font-size:24px">ใส่รหัส 6 หลัก</h2>
+    <p class="mute small" style="margin-top:6px">ส่งรหัสไปที่ <b>${esc(DLG.email)}</b> แล้ว ถ้าไม่เห็นในกล่องจดหมาย ให้ดูในโฟลเดอร์สแปมหรือโปรโมชัน</p>
+    <label for="lCode">รหัส</label><input class="inp codein" id="lCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+    <p class="err">${esc(DLG.err)}</p>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn gh sm" type="button" data-act="lback">เปลี่ยนอีเมล / ขอรหัสใหม่</button><button class="btn sm" type="submit"${busy}>${DLG.busy?'กำลังตรวจ…':'เข้าสู่ระบบ'}</button></div></form>`;
+  if(DLG.step==='profile')b.innerHTML=`<form data-f="profile"><h2 style="font-size:24px">ข้อมูลผู้เรียน</h2>
+    <p class="mute small" style="margin-top:6px">ชื่อและฝ่ายใช้ในรายงานผลการเรียนและใบรับรอง</p>${profileForm}
+    <p class="err">${esc(DLG.err)}</p>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" type="submit"${busy}>บันทึก</button></div></form>`;
+  if(DLG.step==='account')b.innerHTML=`<form data-f="profile"><h2 style="font-size:24px">บัญชีของฉัน</h2>
+    <p class="mute small" style="margin-top:6px">${esc(A.me.email)}${A.me.isAdmin?' · ผู้ดูแลระบบ':''}</p>${profileForm}
+    <p class="err">${esc(DLG.err)}</p>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn gh sm" type="button" data-act="logout">ออกจากระบบ</button><span class="row"><button class="btn gh sm" type="button" data-act="close">ปิด</button><button class="btn sm" type="submit"${busy}>บันทึก</button></span></div></form>`;
+}
+async function dlgSubmit(f){
+  if(DLG.busy)return;
+  DLG.err='';
+  try{
+    if(f==='email'){
+      DLG.email=$('#lEmail').value.trim();DLG.busy=true;drawDlg();
+      await call('requestCode',{email:DLG.email});DLG.step='code';
+    }else if(f==='code'){
+      const code=$('#lCode').value.trim();DLG.busy=true;drawDlg();
+      const r=await call('verifyCode',{email:DLG.email,code});
+      setToken(r.token);await load();
+      DLG.step=r.needProfile?'profile':'';
+    }else if(f==='profile'){
+      const name=$('#pName').value,department=$('#pDept').value;DLG.busy=true;drawDlg();
+      await call('saveProfile',{name,department});await load();DLG.step='';toast('บันทึกข้อมูลแล้ว');
+    }
+  }catch(e){DLG.err=e.message}
+  DLG.busy=false;
+  if(!DLG.step){closeDlg();meChip();const n=A.pending;A.pending=null;if(n&&n!==cur())location.hash=n;else render();return}
+  drawDlg();focusDlg();
+}
+function needLogin(next){if(A.me&&A.me.name)return true;openLogin(next||cur());return false}
+
+const V={};
+V.home=()=>{
+  const st=S(),cs=courses(),first=cs[0];
+  const acs=A.cfg.academies||[];
+  return `<section class="hero"><div class="ring"></div><div class="wrap">
+  <div><h1>${esc(st.site_name||'PAC Academy')}<br>เปลี่ยนความรู้ให้เป็นระบบ</h1>
+    <p class="lead">${esc(st.tagline||'')}</p>
+    <div class="row">${first?`<a class="btn" href="#c-${esc(first.id)}">${A.me&&pctDone(first)?'เรียนต่อ':'เริ่มเรียน'} ${esc(first.title.split(':')[0])}</a>`:''}<button class="btn gh" type="button" data-act="toac">ดู ${acs.length} Academy</button></div>
+    <div class="stats"><div><b>${acs.length}</b><span>Academy ครอบคลุมทุกฝ่าย</span></div><div><b>${cs.length}</b><span>คอร์สที่เปิดเรียน</span></div><div><b>${(A.cfg.modules||[]).length}</b><span>บทเรียนพร้อมวิดีโอ</span></div></div></div>
+  <div class="loopbox">${loopSVG()}</div></div></section>
+  <section class="band paper" id="academies"><div class="wrap">
+  ${cs.map(c=>courseCard(c)).join('')}
+  <h2>${acs.length} Academy ของ PAC</h2>
+  <div class="grid">${acs.map(a=>{
+    const n=cs.filter(c=>String(c.academy_id)===String(a.id)).length,link=String(a.link||'').trim();
+    const href=n?`#a-${esc(a.id)}`:(link?`#${esc(link)}`:'');
+    return `<${href?'a':'div'} class="ac${n?' open':''}"${href?` href="${href}"`:''}><span class="n">${String(a.order||'').padStart(2,'0')}</span><h3>${esc(a.name)}</h3><p>${esc(a.description)}</p>
+    <span class="chip${n?' go':link?' bl':''}">${n?`เปิดเรียน ${n} คอร์ส`:link?'เปิดดูได้':'กำลังรวบรวม'+(a.folders?` · ${esc(a.folders)} หมวด`:'')}</span></${href?'a':'div'}>`}).join('')}</div>
+  </div></section>`;
+};
+function courseCard(c){
+  const img=imgURL(c.cover),ac=(A.cfg.academies||[]).find(a=>String(a.id)===String(c.academy_id));
+  return `<a class="feat" href="#c-${esc(c.id)}"><div class="ph">${img?`<img src="${esc(img)}" alt="">`:''}</div>
+   <div class="in">${ac?`<span class="chip">${esc(ac.name)}</span>`:''}<h2 style="color:#fff">${esc(c.title)}</h2><p>${esc(c.description)}</p>
+   <span class="btn" style="width:fit-content">${A.me?`ความคืบหน้า ${pctDone(c)}%`:'เริ่มเรียน'}</span></div></a>`;
+}
+V.courses=()=>`<section class="band"><div class="wrap"><h1>คอร์สเรียน</h1><p class="mute" style="margin:10px 0 22px">${courses().length} คอร์สที่เปิดเรียน</p>${courses().map(courseCard).join('')||'<p class="mute">ยังไม่มีคอร์สที่เผยแพร่</p>'}</div></section>`;
+V.a=id=>{
+  const a=(A.cfg.academies||[]).find(x=>String(x.id)===id);if(!a)return notFound();
+  const cs=courses().filter(c=>String(c.academy_id)===id);
+  return `<section class="band"><div class="wrap"><div class="crumb"><a href="#home">${esc(S().site_name)}</a> / Academy</div><h1>${esc(a.name)}</h1><p class="mute" style="margin:10px 0 22px">${esc(a.description)}</p>${cs.map(courseCard).join('')||'<p class="mute">ยังไม่มีคอร์สใน Academy นี้</p>'}</div></section>`;
+};
+V.c=id=>{
+  const c=course(id);if(!c)return notFound();
+  const r=res(c.id),ms=cmods(c),all=nDone(c)===ms.length,pm=passMark(c),best=r.postBest||0,p=pctDone(c);
+  const ac=(A.cfg.academies||[]).find(a=>String(a.id)===String(c.academy_id));
+  const st=(cls,dot,h,txt,btn)=>`<li class="step ${cls}"><span class="dot">${dot}</span><div><h3>${h}</h3><p>${txt}</p></div>${btn}</li>`;
+  return `<section class="band"><div class="wrap">
+  <div class="crumb"><a href="#home">${esc(S().site_name)}</a>${ac?` / <a href="#a-${esc(ac.id)}">${esc(ac.name)}</a>`:''}</div>
+  <h1>${esc(c.title)}</h1>
+  <p class="mute" style="margin:12px 0 20px;max-width:50em">${ms.length} บทเรียน · แบบทดสอบ ${c.quiz_count} ข้อ ทำก่อนเรียนและหลังเรียน · ผ่านเกณฑ์ ${pm}/${c.quiz_count} ข้อ รับใบรับรอง</p>
+  ${A.me?`<div class="row" style="justify-content:space-between"><b>ความคืบหน้า ${p}%</b><span class="mute small">${esc(A.me.name)}</span></div><div class="bar" style="margin-top:8px"><i style="width:${p}%"></i></div>`:`<div class="note">เข้าสู่ระบบเพื่อบันทึกความคืบหน้าและทำแบบทดสอบ <button class="btn sm" style="margin-left:8px" data-act="login">เข้าสู่ระบบ</button></div>`}
+  <ol class="path">
+   ${st(r.pre?'done':'',r.pre?'✓':'0','แบบทดสอบก่อนเรียน',r.pre?`ได้ ${r.pre.score}/${r.pre.total} คะแนน`:`${c.quiz_count} ข้อ วัดพื้นฐานก่อนเริ่ม`,r.pre?`<a class="btn gh sm" href="#pre-${esc(c.id)}">ดูผล</a>`:`<a class="btn sm" href="#pre-${esc(c.id)}">เริ่มทำ</a>`)}
+   ${ms.map((m,i)=>st(done(c.id,m.id)?'done':'',done(c.id,m.id)?'✓':i+1,`บทที่ ${i+1} · ${esc(m.title)}`,`${esc(m.product||'')}${m.video_length?` · วิดีโอ ${esc(m.video_length)}`:''}`,`<a class="btn ${done(c.id,m.id)?'gh':'nv'} sm" href="#m-${esc(m.id)}">${done(c.id,m.id)?'ทบทวน':'เรียน'}</a>`)).join('')}
+   ${st((r.post?'done':'')+(!(r.pre&&all)?' lock':''),r.post?'✓':ms.length+1,'แบบทดสอบหลังเรียน',r.post?`ล่าสุด ${r.post.score}/${r.post.total} · ดีที่สุด ${best}/${r.post.total}`:(r.pre&&all?'พร้อมทำแล้ว':`เปิดเมื่อทำแบบทดสอบก่อนเรียนและเรียนครบ ${ms.length} บท`),r.pre&&all?`<a class="btn sm" href="#post-${esc(c.id)}">${r.post?'ดูผล / ทำอีกครั้ง':'เริ่มทำ'}</a>`:`<button class="btn sm" disabled>ล็อก</button>`)}
+   ${st(best>=pm&&r.post?'done':'lock',best>=pm&&r.post?'✓':ms.length+2,'ใบรับรอง',best>=pm&&r.post?'ผ่านเกณฑ์แล้ว':`ผ่านแบบทดสอบหลังเรียนตั้งแต่ ${pm} ข้อ`,best>=pm&&r.post?`<a class="btn sm" href="#cert-${esc(c.id)}">ดูใบรับรอง</a>`:`<button class="btn sm" disabled>ล็อก</button>`)}
+  </ol></div></section>`;
+};
+V.m=id=>{
+  const m=mod(id);if(!m)return notFound();
+  const c=course(m.course_id),ms=c?cmods(c):[m],i=ms.indexOf(m),next=ms[i+1],img=imgURL(m.image),isDone=c&&done(c.id,m.id);
+  return `<section class="band"><div class="wrap">
+  <div class="crumb"><a href="#c-${esc(m.course_id)}">${esc(c?c.title:'')}</a> / บทที่ ${i+1}</div>
+  <h1>${esc(m.title)}</h1>
+  <div class="mhead"><div>${videoHTML(m.video)||'<div class="note">บทนี้ไม่มีวิดีโอ</div>'}${m.video_length?`<p class="small mute" style="margin-top:8px">วิดีโอ ${esc(m.video_length)}</p>`:''}</div>
+    <aside class="side">${img?`<img src="${esc(img)}" alt="${esc(m.product||m.title)}">`:''}
+      ${m.product?`<span class="chip go" style="margin-top:${img?12:0}px">${esc(m.product)}</span>`:''}
+      <p style="margin-top:10px;font-weight:500">${esc(m.lead||'')}</p>
+      ${m.folder?`<p class="small mute" style="margin-top:12px">จัดเก็บใน ${esc(m.folder)}</p>`:''}</aside></div>
+  ${(m.key_points||[]).length?`<div class="sec"><h2>สาระสำคัญ</h2><ul class="keys">${m.key_points.map(k=>`<li>${inline(k)}</li>`).join('')}</ul></div>`:''}
+  ${md(m.content)}
+  ${m.case_figure||m.case_text?`<div class="sec case"><span class="big">${esc(m.case_figure||'')}</span><p>${esc(m.case_text||'')}</p></div>`:''}
+  <div class="sec row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:22px">
+    <button class="btn ${isDone?'gh':''}" data-act="done" data-c="${esc(m.course_id)}" data-m="${esc(m.id)}">${isDone?'เรียนจบบทนี้แล้ว ✓':'ทำเครื่องหมายว่าเรียนจบบทนี้'}</button>
+    ${next?`<a class="btn nv" href="#m-${esc(next.id)}">บทถัดไป: ${esc(next.title)}</a>`:`<a class="btn nv" href="#c-${esc(m.course_id)}">กลับไปหน้าคอร์ส</a>`}</div>
+  </div></section>`;
+};
+function quizView(kind,cid){
+  const c=course(cid);if(!c)return notFound();
+  const label=kind==='pre'?'แบบทดสอบก่อนเรียน':'แบบทดสอบหลังเรียน',r=res(cid),key=cid+':'+kind;
+  const head=`<div class="crumb"><a href="#c-${esc(cid)}">${esc(c.title)}</a> / ${label}</div><h1>${label}</h1>`;
+  if(!A.me||!A.me.name)return `<section class="band"><div class="wrap">${head}<p class="mute" style="margin:12px 0 20px">เข้าสู่ระบบก่อน เพื่อบันทึกคะแนนในรายงานผล</p><button class="btn" data-act="login">เข้าสู่ระบบ</button></div></section>`;
+  const rv=A.review[key],mode=A.quiz[key]&&A.quiz[key].mode;
+  if(mode!=='take'&&(rv||r[kind])){
+    if(!rv){loadReview(cid,kind);return `<section class="band"><div class="wrap">${head}<div class="loading" style="min-height:30vh"><div><div class="spin"></div>กำลังโหลดผล…</div></div></div></section>`}
+    const passed=kind==='post'&&rv.score>=rv.passMark;
+    return `<section class="band"><div class="wrap">${head}
+    <div class="score" style="margin-top:20px"><span class="big">${rv.score}/${rv.total}</span><div><b>${Math.round(rv.score/rv.total*100)}%</b><p class="mute small">${kind==='pre'?'ใช้เป็นคะแนนพื้นฐานเทียบกับหลังเรียน':passed?'ผ่านเกณฑ์ รับใบรับรองได้':`ยังไม่ถึงเกณฑ์ ${rv.passMark} ข้อ ทบทวนแล้วทำใหม่ได้`}</p></div>
+    <div class="row" style="margin-left:auto">${kind==='pre'?`<a class="btn" href="#c-${esc(cid)}">ไปเรียนบทแรก</a>`:passed?`<a class="btn" href="#cert-${esc(cid)}">ดูใบรับรอง</a><button class="btn gh" data-act="retake" data-c="${esc(cid)}">ทำอีกครั้ง</button>`:`<button class="btn" data-act="retake" data-c="${esc(cid)}">ทำอีกครั้ง</button>`}</div></div>
+    ${rv.review.map((q,i)=>`<div class="q"><h3>${i+1}. ${esc(q.question)}</h3>${q.choices.map((o,j)=>`<label class="${j===q.answer?'right':j===q.chosen?'wrong':''}"><input type="radio" disabled${j===q.chosen?' checked':''}>${esc(o)}</label>`).join('')}${q.explanation?`<p class="why">${q.chosen===q.answer?'ถูกต้อง':'เฉลย'}: ${esc(q.explanation)}</p>`:''}</div>`).join('')}
+    </div></section>`;
+  }
+  const qz=A.quiz[key];
+  if(!qz||!qz.questions){if(!qz||!qz.loading)loadQuiz(cid,kind);return `<section class="band"><div class="wrap">${head}<div class="loading" style="min-height:30vh"><div><div class="spin"></div>กำลังเตรียมข้อสอบ…</div></div></div></section>`}
+  if(qz.error)return `<section class="band"><div class="wrap">${head}<p class="note">${esc(qz.error)}</p><a class="btn" style="margin-top:16px" href="#c-${esc(cid)}">กลับไปหน้าคอร์ส</a></div></section>`;
+  const ans=A.answers[key]||{};
+  return `<section class="band"><div class="wrap">${head}
+  <p class="mute" style="margin:12px 0 6px">${qz.questions.length} ข้อ ตอบให้ครบทุกข้อแล้วกดส่งคำตอบ${kind==='pre'?' ทำได้ครั้งเดียว':''}</p>
+  <form data-f="quiz" data-c="${esc(cid)}" data-k="${kind}">${qz.questions.map((q,n)=>`<fieldset class="q"><legend style="position:absolute;left:-9999px">ข้อ ${n+1}</legend><h3>${n+1}. ${esc(q.question)}</h3>${q.choices.map((o,j)=>`<label><input type="radio" name="${esc(q.id)}" value="${j}"${ans[q.id]===j?' checked':''}>${esc(o)}</label>`).join('')}</fieldset>`).join('')}
+  <div class="row" style="margin-top:20px"><button class="btn" type="submit" id="qsub">ส่งคำตอบ</button><span class="err" id="qmsg"></span></div></form>
+  </div></section>`;
+}
+async function loadQuiz(cid,kind){
+  const key=cid+':'+kind;A.quiz[key]={mode:'take',questions:null,loading:true};
+  try{const q=await call('getQuiz',{courseId:cid,kind});const qs=q.questions.slice();for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}A.quiz[key]={mode:'take',questions:qs}}
+  catch(e){A.quiz[key]={mode:'take',questions:[],error:e.message}}
+  render(true);
+}
+async function loadReview(cid,kind){
+  const key=cid+':'+kind;if(A.review[key]===null)return;A.review[key]=null;
+  try{A.review[key]=await call('getReview',{courseId:cid,kind})}catch(e){toast(e.message);A.review[key]=undefined;return}
+  render(true);
+}
+V.pre=id=>quizView('pre',id);
+V.post=id=>quizView('post',id);
+V.cert=id=>{
+  const c=course(id);if(!c)return notFound();
+  const r=res(id),pm=passMark(c);
+  if(!A.me||!r.post||(r.postBest||0)<pm)return `<section class="band"><div class="wrap"><h1>ใบรับรอง</h1><p class="mute" style="margin:12px 0 20px">ผ่านแบบทดสอบหลังเรียนตั้งแต่ ${pm}/${c.quiz_count} ข้อ เพื่อรับใบรับรอง</p><a class="btn" href="#c-${esc(id)}">ไปหน้าคอร์ส</a></div></section>`;
+  const d=new Date(r.passAt||r.post.at||Date.now()).toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
+  const ac=(A.cfg.academies||[]).find(a=>String(a.id)===String(c.academy_id));
+  return `<section class="band paper"><div class="wrap"><div class="cert"><img src="${LOGO}" alt="PAC"><p class="mute" style="margin-top:18px">${esc(S().site_name)} ขอรับรองว่า</p>
+   <p class="nm">${esc(A.me.name)}</p><p class="mute">${esc(A.me.department)}</p><p style="margin-top:18px">ได้ผ่านการเรียนรู้หลักสูตร</p><h2 style="margin-top:6px">${esc(c.title)}</h2>
+   <p class="mute" style="margin-top:14px">คะแนนแบบทดสอบหลังเรียน ${r.postBest}/${r.post.total} · ${d}</p>
+   <p class="small mute" style="margin-top:22px">${ac?esc(ac.name)+' · ':''}PAC Corporation (Thailand) Co., Ltd.</p></div>
+   <p class="small mute" style="text-align:center;margin-top:14px">บันทึกภาพหน้าจอเพื่อเก็บใบรับรอง</p></div></section>`;
+};
+V.library=()=>{
+  const q=A.ui.libQ.trim().toLowerCase(),rows=(A.cfg.library||[]).filter(d=>!q||[d.title,d.type,d.location].join(' ').toLowerCase().includes(q));
+  return `<section class="band"><div class="wrap"><h1>คลังความรู้</h1>
+  <p class="mute" style="margin:12px 0 18px;max-width:48em">เอกสาร วิดีโอ และสื่อประกอบการเรียน พร้อมตำแหน่งจัดเก็บในโครงสร้าง 14 Academy</p>
+  <input class="search" id="libq" type="search" placeholder="ค้นหาเอกสาร เช่น Pooltemper, โบรชัวร์, ติดตั้ง" value="${esc(A.ui.libQ)}" aria-label="ค้นหาเอกสาร">
+  <div class="tbl" style="margin-top:16px"><table class="stack"><thead><tr><th>เอกสาร</th><th>ประเภท</th><th>ตำแหน่งจัดเก็บ</th><th></th></tr></thead><tbody>
+  ${rows.map(d=>`<tr><td>${esc(d.title)}</td><td><span class="chip ${d.type==='วิดีโอ'?'bl':''}">${esc(d.type)}</span></td><td class="mute">${esc(d.location)}</td><td>${/^https:\/\//.test(String(d.link||''))?`<a class="btn gh sm" href="${esc(d.link)}" target="_blank" rel="noopener">เปิด</a>`:''}</td></tr>`).join('')||`<tr><td colspan="4" class="mute">ไม่พบเอกสารที่ตรงกับคำค้น</td></tr>`}
+  </tbody></table></div></div></section>`;
+};
+const PICKQ=[
+ {k:'use',q:'ต้องการความร้อนไปใช้กับอะไร',o:[['water','น้ำร้อนห้องพักหรืออาคาร'],['pool','สระว่ายน้ำ สปา หรือออนเซ็น'],['ind','ความร้อนอุตสาหกรรม 80°C ขึ้นไป']]},
+ {k:'ac',q:'อาคารเปิดแอร์ต่อเนื่องอยู่แล้วไหม',o:[['yes','ใช่ เปิดแอร์ต่อเนื่อง'],['no','ไม่ หรือเปิดน้อย']],when:p=>p.use==='water'},
+ {k:'space',q:'พื้นที่ติดตั้งเป็นอย่างไร',o:[['small','จำกัด อยากได้เครื่องเล็กหรือมีถังในตัว'],['ok','มีพื้นที่และระบายอากาศได้ดี']],when:p=>p.use==='water'&&p.ac==='no'}];
+function pickResult(p){
+  if(p.use==='pool')return ['PAC Pooltemper','Heat Pump สำหรับสระ ใช้ไฟราว 20% ของฮีตเตอร์ไฟฟ้า เลือกรุ่นตามขนาดสระ บ่อออนเซ็นใช้รุ่น High Temp','Pooltemper'];
+  if(p.use==='ind')return ['High Temp / CO₂ Heat Pump','ความร้อนสำหรับอุตสาหกรรม น้ำร้อน 80°C, CO₂ 90°C หรือไอน้ำถึง 120°C','Heat Pump'];
+  if(p.use==='water'&&p.ac==='yes')return ['PAC Frenergy','ใช้ความร้อนทิ้งจากแอร์ที่มีอยู่แล้ว ได้น้ำร้อนและลดค่าไฟแอร์ไปพร้อมกัน','Frenergy'];
+  if(p.use==='water'&&p.space==='small')return ['PAC Heatralized Compact หรือ PAC Absolutt','รุ่นเล็ก 4–21 kW สำหรับพื้นที่จำกัด หรือ Absolutt ที่มีถังเก็บน้ำร้อนในตัว','Heatralized'];
+  if(p.use==='water'&&p.space==='ok')return ['PAC Heatralized','Heat Pump ทำน้ำร้อน 12.5–110 kW น้ำออก 60–65°C เหมาะกับอาคารที่ใช้น้ำร้อนมาก','Heatralized'];
+  return null;
+}
+function moduleFor(word){const m=(A.cfg.modules||[]).find(x=>String(x.product||'').includes(word)||String(x.title).includes(word));return m?`#m-${esc(m.id)}`:''}
+V.faq=()=>{
+  const q=A.ui.faqQ.trim().toLowerCase(),faqs=(A.cfg.faq||[]).filter(f=>!q||[f.question,f.answer,f.tag].join(' ').toLowerCase().includes(q));
+  const cs=A.cfg.cases||[],prods=['ทั้งหมด'].concat([...new Set(cs.map(c=>String(c.product)).filter(String))]);
+  const rows=cs.filter(c=>A.ui.filter==='ทั้งหมด'||String(c.product)===A.ui.filter),r=pickResult(A.ui.pick),href=r&&moduleFor(r[2]);
+  return `<section class="band"><div class="wrap"><h1>FAQ และกรณีศึกษา</h1>
+  <p class="mute" style="margin:12px 0 18px">คำถามที่ลูกค้าและพนักงานถามบ่อย</p>
+  <input class="search" id="faqq" type="search" placeholder="ค้นหาคำถาม เช่น COP, ไทเทเนียม, แอร์" value="${esc(A.ui.faqQ)}" aria-label="ค้นหาคำถาม">
+  <div>${faqs.map(f=>`<details><summary>${esc(f.question)}</summary><div>${esc(f.answer)}${f.tag?`<p style="margin-top:8px"><span class="chip">${esc(f.tag)}</span></p>`:''}</div></details>`).join('')||'<p class="mute" style="margin-top:14px">ไม่พบคำถามที่ตรงกับคำค้น</p>'}</div>
+  <div class="sec"><h2>เลือกเทคโนโลยีให้ตรงงาน</h2><div class="pick" style="margin-top:14px">
+   <div>${PICKQ.filter(x=>!x.when||x.when(A.ui.pick)).map(x=>`<p style="font-weight:600;margin-top:12px">${x.q}</p><div class="chips" style="margin:8px 0">${x.o.map(([v,l])=>`<button class="fchip${A.ui.pick[x.k]===v?' on':''}" data-act="pick" data-k="${x.k}" data-v="${v}">${l}</button>`).join('')}</div>`).join('')}</div>
+   <div class="res">${r?`<span class="mute small">แนะนำให้พิจารณา</span><b class="disp">${r[0]}</b><p>${r[1]}</p>${href?`<a class="btn sm" style="width:fit-content" href="${href}">เรียนเรื่องนี้</a>`:''}`:`<b class="disp">ตอบคำถามทางซ้าย</b><p class="mute">ระบบจะแนะนำผลิตภัณฑ์ PAC ที่ตรงกับโจทย์</p>`}
+   <p class="small mute">เป็นแนวทางเบื้องต้น ขนาดและรุ่นจริงให้วิศวกร PAC ประเมินหน้างาน</p></div></div></div>
+  ${cs.length?`<div class="sec"><h2>กรณีศึกษาที่เผยแพร่แล้ว</h2>
+   <div class="chips">${prods.map(p=>`<button class="fchip${A.ui.filter===p?' on':''}" data-act="filter" data-v="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+   <div class="tbl scroll"><table><thead><tr><th>โครงการ</th><th>ผลิตภัณฑ์</th><th class="r">ลงทุน (ล้านบาท)</th><th class="r">ลดค่าไฟ (บาท/ปี)</th><th class="r">ลดคาร์บอน (tCO₂e/ปี)</th><th class="r">คืนทุน (ปี)</th></tr></thead><tbody>
+   ${rows.map(c=>`<tr><td>${esc(c.project)}</td><td>${esc(c.product)}<div class="small mute">${esc(c.detail)}</div></td><td class="r">${c.investment_mb===''||c.investment_mb==null?'—':Number(c.investment_mb).toFixed(2)}</td><td class="r">${num(c.saving_baht_yr)}</td><td class="r">${c.co2_t_yr===''||c.co2_t_yr==null?'—':esc(c.co2_t_yr)}</td><td class="r">${esc(c.payback_yr)}</td></tr>`).join('')}
+   </tbody></table></div></div>`:''}
+  </div></section>`;
+};
+function notFound(){return `<section class="band"><div class="wrap"><h1>ไม่พบหน้านี้</h1><p class="mute" style="margin:12px 0 20px">เนื้อหาอาจถูกย้ายหรือยังไม่เผยแพร่</p><a class="btn" href="#home">กลับหน้าแรก</a></div></section>`}
+function gateView(){return `<section class="band"><div class="wrap" style="max-width:640px;text-align:center"><img src="${LOGO}" alt="PAC" style="height:60px"><h1 style="margin-top:18px">${esc(S().site_name)}</h1><p class="mute" style="margin:12px 0 22px">เข้าสู่ระบบด้วยอีเมลเพื่อเริ่มเรียน</p><button class="btn" data-act="login">เข้าสู่ระบบ</button></div></section>`}
+
+V.report=()=>{
+  if(!A.me||!A.me.isAdmin)return `<section class="band"><div class="wrap"><h1>รายงานผลผู้เรียน</h1><p class="mute" style="margin-top:12px">หน้านี้สำหรับผู้ดูแลระบบ</p></div></section>`;
+  const R=A.report;
+  if(!R||R.courseId!==(A.reportCourse||R.courseId)||R.loading){if(!R||!R.loading)loadReport();return `<section class="band"><div class="wrap"><h1>รายงานผลผู้เรียน</h1><div class="loading" style="min-height:30vh"><div><div class="spin"></div>กำลังโหลด…</div></div></div></section>`}
+  if(R.error)return `<section class="band"><div class="wrap"><h1>รายงานผลผู้เรียน</h1><p class="note">${esc(R.error)}</p></div></section>`;
+  const rows=R.rows||[],both=rows.filter(x=>x.pre_score!==''&&x.post_best!=='');
+  const avg=(f)=>both.length?Math.round(both.reduce((s,x)=>s+f(x),0)/both.length):0;
+  const aPre=avg(x=>x.pre_score/x.total*100),aPost=avg(x=>x.post_best/x.total*100);
+  const comp=rows.filter(x=>x.modules_total&&x.modules_done>=x.modules_total).length,passed=rows.filter(x=>x.passed).length;
+  return `<section class="band"><div class="wrap"><div class="row" style="justify-content:space-between"><h1>รายงานผลผู้เรียน</h1>
+   <div class="row">${R.courses.length>1?`<select class="inp" id="repc" style="width:auto">${R.courses.map(c=>`<option value="${esc(c.id)}"${c.id===R.courseId?' selected':''}>${esc(c.title)}</option>`).join('')}</select>`:''}
+   <button class="btn gh sm" data-act="reload-report">รีเฟรช</button>${R.sheetUrl?`<a class="btn gh sm" href="${esc(R.sheetUrl)}" target="_blank" rel="noopener">เปิด Google Sheet</a>`:''}</div></div>
+  <p class="mute" style="margin:10px 0 20px">${esc((R.courses.find(c=>c.id===R.courseId)||{}).title||'')} · ข้อมูลเดียวกับชีต Report และ Attempts ใน Google Sheet</p>
+  <div class="tiles">
+   <div class="tile"><b>${rows.length}${R.target?`<span style="font-size:18px">/${R.target}</span>`:''}</b><span>ผู้เรียนที่เริ่มเรียน</span></div>
+   <div class="tile"><b>${both.length?aPre+'→'+aPost+'%':'—'}</b><span>คะแนนเฉลี่ยก่อน→หลังเรียน (${both.length} คนที่ทำครบ)</span></div>
+   <div class="tile"><b>${comp}</b><span>เรียนครบทุกบท</span></div>
+   <div class="tile"><b>${passed}</b><span>ผ่านเกณฑ์ ${R.passMark}/${R.total} รับใบรับรอง</span></div></div>
+  ${rows.length?`<div class="sec"><div class="row" style="justify-content:space-between"><h2>รายชื่อผู้เรียน</h2><button class="btn gh sm" data-act="csv">คัดลอกเป็น CSV</button></div><p class="small mute" id="csvmsg"></p>
+  <div class="tbl" style="margin-top:12px"><table class="stack"><thead><tr><th>ชื่อ</th><th>ฝ่าย</th><th class="r">ก่อนเรียน</th><th class="r">หลังเรียน (ดีที่สุด)</th><th class="r">เปลี่ยนแปลง</th><th class="r">บทที่จบ</th><th>สถานะ</th></tr></thead><tbody>
+  ${rows.map(x=>{const pre=x.pre_score,po=x.post_best;return `<tr><td>${esc(x.name||x.email)}<div class="small mute">${esc(x.email)}</div></td><td>${esc(x.department)}</td><td class="r">${pre===''?'—':pre+'/'+x.total}</td><td class="r">${po===''?'—':po+'/'+x.total}</td><td class="r">${pre!==''&&po!==''?(po-pre>=0?'+':'')+(po-pre):'—'}</td><td class="r">${x.modules_done}/${x.modules_total}</td><td>${x.passed?'<span class="chip ok">ผ่าน</span>':x.post_latest!==''?'<span class="chip wait">ยังไม่ผ่าน</span>':'<span class="chip">กำลังเรียน</span>'}</td></tr>`}).join('')}
+  </tbody></table></div></div>
+  <div class="sec"><h2>สัดส่วนตอบถูกรายข้อ</h2><p class="mute small">แถบฟ้า = ก่อนเรียน (${R.preCount} คน) · แถบส้ม = หลังเรียน (${R.postCount} คน)</p>
+  <div class="qbars">${R.questions.map((q,i)=>`<div class="qb" title="${esc(q.question)}"><b>ข้อ ${i+1}</b><div style="display:grid;gap:4px"><div class="tr"><i style="width:${q.pre||0}%;background:var(--bl)"></i></div><div class="tr"><i style="width:${q.post||0}%;background:var(--or)"></i></div></div><span class="mute">${q.pre==null?'—':q.pre+'%'} → ${q.post==null?'—':q.post+'%'}</span></div>`).join('')}</div>
+  <details style="margin-top:14px"><summary>ดูคำถามแต่ละข้อ</summary><div><ol>${R.questions.map(q=>`<li>${esc(q.question)}</li>`).join('')}</ol></div></details></div>`
+  :`<div class="note" style="margin-top:20px">ยังไม่มีผู้เรียนเริ่มเรียนคอร์สนี้ ส่งลิงก์ระบบให้ผู้เรียนนำร่อง แล้วรายชื่อจะขึ้นที่นี่</div>`}
+  </div></section>`;
+};
+async function loadReport(){
+  A.report={loading:true,courseId:A.reportCourse};
+  try{A.report=await call('adminReport',{courseId:A.reportCourse||''});A.reportCourse=A.report.courseId}catch(e){A.report={error:e.message,courseId:A.reportCourse}}
+  render(true);
+}
+
+const TABLES=[['info','ภาพรวมและไฟล์สื่อ'],['Courses','คอร์ส'],['Modules','บทเรียน'],['Quiz','ข้อสอบ'],['FAQ','FAQ'],['Cases','กรณีศึกษา'],['Library','คลังความรู้'],['Academies','Academy'],['Learners','ผู้เรียน'],['Allowlist','Allowlist'],['Settings','ตั้งค่า']];
+const PUB=['published','เผยแพร่','bool'];
+const FIELDS={
+ Courses:[['id','รหัสคอร์ส','text','ตัวอักษรอังกฤษ ตัวเลข - _ เช่น hp101'],['academy_id','Academy','academy'],['order','ลำดับ','num'],['title','ชื่อคอร์ส','text'],['description','คำอธิบาย','long'],['cover','ภาพปก','media','ชื่อไฟล์ในโฟลเดอร์สื่อ หรือลิงก์ภาพ'],['pass_percent','เกณฑ์ผ่าน (%)','num'],PUB],
+ Modules:[['id','รหัสบทเรียน','text','เช่น m5'],['course_id','คอร์ส','course'],['order','ลำดับ','num'],['title','ชื่อบทเรียน','text'],['product','ป้ายผลิตภัณฑ์','text'],['video','วิดีโอ','media','ชื่อไฟล์ในโฟลเดอร์สื่อ ลิงก์ YouTube หรือลิงก์ Google Drive'],['video_length','ความยาววิดีโอ','text','เช่น 1:26'],['image','ภาพประกอบ','media'],['lead','สรุปสั้น','long'],['key_points','สาระสำคัญ','long','บรรทัดละ 1 ข้อ'],['content','เนื้อหาเพิ่มเติม','md'],['case_figure','ตัวเลขกรณีศึกษา','text','เช่น 1.2 ล้านบาท/ปี'],['case_text','คำอธิบายกรณีศึกษา','long'],['folder','ตำแหน่งจัดเก็บ','text'],PUB],
+ Quiz:[['id','รหัสข้อ','text','เว้นว่างให้ระบบตั้งให้'],['course_id','คอร์ส','course'],['order','ลำดับ','num'],['module_id','บทเรียนที่เกี่ยวข้อง','module'],['question','คำถาม','long'],['choice_1','ตัวเลือก 1','text'],['choice_2','ตัวเลือก 2','text'],['choice_3','ตัวเลือก 3','text'],['choice_4','ตัวเลือก 4','text'],['answer','ข้อที่ถูก','sel:1,2,3,4'],['explanation','เฉลย','long'],PUB],
+ FAQ:[['id','รหัส','text','เว้นว่างให้ระบบตั้งให้'],['order','ลำดับ','num'],['question','คำถาม','text'],['answer','คำตอบ','long'],['tag','หมวด','text'],PUB],
+ Cases:[['id','รหัส','text','เว้นว่างให้ระบบตั้งให้'],['order','ลำดับ','num'],['project','โครงการ','text'],['product','ผลิตภัณฑ์','text'],['detail','รายละเอียด','text'],['investment_mb','ลงทุน (ล้านบาท)','num'],['saving_baht_yr','ลดค่าไฟ (บาท/ปี)','num'],['co2_t_yr','ลดคาร์บอน (tCO₂e/ปี)','num'],['payback_yr','คืนทุน (ปี)','text'],PUB],
+ Library:[['id','รหัส','text','เว้นว่างให้ระบบตั้งให้'],['order','ลำดับ','num'],['title','ชื่อเอกสาร','text'],['type','ประเภท','sel:PDF,วิดีโอ,สไลด์,รูปภาพ,เอกสาร,ลิงก์'],['location','ตำแหน่งจัดเก็บ','text'],['link','ลิงก์เปิดไฟล์','text','ลิงก์ที่ขึ้นต้นด้วย https:// เช่น Google Drive หรือ OneDrive'],PUB],
+ Academies:[['id','รหัส','text'],['order','ลำดับ','num'],['name','ชื่อ Academy','text'],['description','คำอธิบาย','long'],['folders','จำนวนหมวดย่อย','num'],['link','ลิงก์หน้าภายใน','sel:,faq,library','ใช้เมื่อ Academy ยังไม่มีคอร์สแต่มีหน้าให้เปิด'],PUB],
+ Learners:[['email','อีเมล','text'],['name','ชื่อ','text'],['department','ฝ่าย','text'],['role','บทบาท','sel:learner,admin'],['status','สถานะ','sel:active,blocked']],
+ Allowlist:[['email','อีเมล','text'],['note','หมายเหตุ','text']],
+ Settings:[['key','ชื่อค่า','text'],['value','ค่า','long'],['note','คำอธิบาย','text']]
+};
+const LISTCOLS={Courses:['order','title','published'],Modules:['order','title','course_id','published'],Quiz:['order','question','answer','published'],FAQ:['order','question','published'],Cases:['order','project','product','published'],Library:['order','title','type','published'],Academies:['order','name','published'],Learners:['email','name','department','role','status'],Allowlist:['email','note'],Settings:['key','value']};
+const HEAD={order:'#',title:'ชื่อ',course_id:'คอร์ส',published:'เผยแพร่',question:'คำถาม',answer:'ข้อถูก',project:'โครงการ',product:'ผลิตภัณฑ์',type:'ประเภท',name:'ชื่อ',email:'อีเมล',department:'ฝ่าย',role:'บทบาท',status:'สถานะ',note:'หมายเหตุ',key:'ชื่อค่า',value:'ค่า'};
+V.admin=tab=>{
+  if(!A.me||!A.me.isAdmin)return `<section class="band"><div class="wrap"><h1>จัดการระบบ</h1><p class="mute" style="margin-top:12px">หน้านี้สำหรับผู้ดูแลระบบ</p></div></section>`;
+  tab=tab||'info';
+  const tabs=`<div class="atabs">${TABLES.map(([t,l])=>`<a href="#admin-${t}" class="${t===tab?'on':''}">${l}</a>`).join('')}</div>`;
+  let body='';
+  if(tab==='info')body=adminInfo();
+  else if(FIELDS[tab])body=adminTable(tab);
+  return `<section class="band"><div class="wrap"><h1>จัดการระบบ</h1><p class="mute" style="margin-top:8px">แก้ไขเนื้อหาที่นี่ หรือแก้ใน Google Sheet โดยตรงก็ได้ การเปลี่ยนแปลงขึ้นหน้าเว็บภายในไม่กี่วินาที</p>${tabs}${body}</div></section>`;
+};
+function adminInfo(){
+  const I=A.adm.info;
+  if(!I){loadInfo();return `<div class="loading" style="min-height:30vh"><div><div class="spin"></div>กำลังโหลด…</div></div>`}
+  if(I.error)return `<p class="note">${esc(I.error)}</p>`;
+  const files=Object.keys(I.media||{}).sort();
+  return `<div class="alay"><div class="tile"><h3>ลิงก์สำคัญ</h3><div class="kv" style="margin-top:12px">
+    <span class="mute">ฐานข้อมูล</span><a href="${esc(I.sheetUrl)}" target="_blank" rel="noopener">เปิด Google Sheet</a>
+    <span class="mute">โฟลเดอร์สื่อ</span>${I.mediaFolderUrl?`<a href="${esc(I.mediaFolderUrl)}" target="_blank" rel="noopener">เปิดโฟลเดอร์ใน Google Drive</a>`:'—'}
+    <span class="mute">ลิงก์ระบบ</span><span style="word-break:break-all">${esc(I.webAppUrl||'—')}</span>
+    <span class="mute">โควตาอีเมลวันนี้</span><span>เหลือ ${num(I.mailQuota)} ฉบับ</span></div>
+    <p class="small mute" style="margin-top:14px">บัญชี Gmail ส่งรหัสเข้าสู่ระบบได้ราว 100 ฉบับต่อวัน ผู้เรียนเข้าสู่ระบบครั้งเดียวแล้วระบบจำไว้ตามค่า session_days ในชีต Settings</p></div>
+   <div class="tile"><h3>ไฟล์สื่อ (${files.length})</h3>
+    <p class="small mute" style="margin-top:6px">อัปโหลดวิดีโอหรือภาพที่นี่ (ไม่เกิน 30 MB) หรือลากไฟล์เข้าโฟลเดอร์ใน Drive แล้วกดซิงก์ จากนั้นใส่ชื่อไฟล์ในช่องวิดีโอหรือภาพของบทเรียน</p>
+    <div class="row" style="margin-top:12px"><span class="btn sm filebtn">อัปโหลดไฟล์<input type="file" id="upAny" accept="video/mp4,video/webm,video/quicktime,image/png,image/jpeg,image/webp,image/gif,application/pdf"></span><button class="btn gh sm" data-act="sync">ซิงก์จาก Drive</button><span class="small mute" id="upmsg"></span></div>
+    <div class="scroll" style="max-height:340px;margin-top:12px"><table><tbody>${files.map(f=>`<tr><td>${esc(f)}</td></tr>`).join('')||'<tr><td class="mute">ยังไม่มีไฟล์</td></tr>'}</tbody></table></div></div></div>
+   <div class="sec tile"><h3>วิธีเขียนเนื้อหาเพิ่มเติมของบทเรียน</h3><div class="scroll"><pre class="small" style="white-space:pre-wrap;margin:10px 0 0">## หัวข้อ
+ย่อหน้าธรรมดา ใช้ **ตัวหนา** และ [ลิงก์](https://...)
+- รายการแบบจุด
+1. **ขั้นตอน** คำอธิบาย (แสดงเป็นการ์ดขั้นตอน)
+| หัวตาราง | หัวตาราง |
+| --- | --- |
+| ข้อมูล | 123 |
+> หมายเหตุตัวเล็ก
+@short ชื่อคลิปแนวตั้ง | คำอธิบาย | ชื่อไฟล์หรือลิงก์วิดีโอ
+[[heatpump-cycle]]  [[cop-slider]]  [[frenergy-flow]]   (ภาพประกอบสำเร็จรูป)</pre></div></div>`;
+}
+async function loadInfo(){A.adm.info={loading:true};try{A.adm.info=await call('adminInfo')}catch(e){A.adm.info={error:e.message}}if(A.adm.info&&A.adm.info.media)A.cfg.media=A.adm.info.media;render(true)}
+function adminTable(t){
+  const ad=A.adm;
+  if(ad.table!==t){ad.table=t;ad.rows=null;ad.sel=null;ad.q='';ad.del=false}
+  if(!ad.rows){if(!ad.loading)loadTable(t);return `<div class="loading" style="min-height:30vh"><div><div class="spin"></div>กำลังโหลด…</div></div>`}
+  const cols=LISTCOLS[t],q=ad.q.trim().toLowerCase();
+  const rows=ad.rows.filter(r=>!q||Object.values(r).join(' ').toLowerCase().includes(q)).sort((a,b)=>(Number(a.order)||0)-(Number(b.order)||0));
+  const keyv=r=>String(r[ad.key]);
+  const cell=(r,c)=>{const v=r[c];if(c==='published')return v===true||String(v).toUpperCase()==='TRUE'?'<span class="chip ok">เผยแพร่</span>':'<span class="chip">ซ่อน</span>';const s=String(v??'');return esc(s.length>70?s.slice(0,70)+'…':s)};
+  return `<div class="alay"><div>
+   <div class="row" style="margin-bottom:12px"><input class="search" id="admq" type="search" placeholder="ค้นหา" value="${esc(ad.q)}" style="max-width:280px"><button class="btn sm" data-act="anew">เพิ่มรายการ</button><span class="small mute">${rows.length} รายการ</span></div>
+   <div class="tbl scroll"><table class="alist"><thead><tr>${cols.map(c=>`<th>${HEAD[c]||c}</th>`).join('')}</tr></thead><tbody>
+   ${rows.map(r=>`<tr data-act="asel" data-k="${esc(keyv(r))}" class="${ad.sel&&ad.sel.__orig===keyv(r)?'sel':''}">${cols.map(c=>`<td>${cell(r,c)}</td>`).join('')}</tr>`).join('')||`<tr><td class="mute" colspan="${cols.length}">ยังไม่มีข้อมูล</td></tr>`}
+   </tbody></table></div></div>
+   <div>${ad.sel?adminForm(t):`<div class="form"><p class="mute">เลือกรายการทางซ้ายเพื่อแก้ไข หรือกด “เพิ่มรายการ”</p></div>`}</div></div>`;
+}
+async function loadTable(t){
+  const ad=A.adm;ad.loading=true;
+  try{const r=await call('adminList',{table:t});if(ad.table===t){ad.rows=r.rows;ad.key=r.key}}catch(e){toast(e.message);ad.rows=[]}
+  ad.loading=false;render(true);
+}
+function opts(list,val){return list.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(val)?' selected':''}>${esc(l)}</option>`).join('')}
+function adminForm(t){
+  const r=A.adm.sel,isNew=!r.__orig,mediaList=Object.keys(A.cfg.media||{}).sort();
+  const f=FIELDS[t].map(([k,label,type,hint])=>{
+    const v=r[k]??'',id='f_'+k;let input='';
+    if(type==='bool')return `<label class="chk"><input type="checkbox" id="${id}" data-k="${k}"${v===true||String(v).toUpperCase()==='TRUE'?' checked':''}>${label}</label>`;
+    if(type==='long')input=`<textarea class="inp" id="${id}" data-k="${k}">${esc(v)}</textarea>`;
+    else if(type==='md')input=`<textarea class="inp md" id="${id}" data-k="${k}">${esc(v)}</textarea>`;
+    else if(type==='num')input=`<input class="inp" id="${id}" data-k="${k}" inputmode="decimal" value="${esc(v)}">`;
+    else if(type.startsWith('sel:'))input=`<select class="inp" id="${id}" data-k="${k}">${opts(type.slice(4).split(',').map(x=>[x,x||'(ไม่มี)']),v)}</select>`;
+    else if(type==='course')input=`<select class="inp" id="${id}" data-k="${k}">${opts([['','(เลือกคอร์ส)']].concat((A.adm.courseOpts||courses().map(c=>[c.id,c.title]))),v)}</select>`;
+    else if(type==='academy')input=`<select class="inp" id="${id}" data-k="${k}">${opts([['','(เลือก Academy)']].concat((A.cfg.academies||[]).map(a=>[a.id,a.order+'. '+a.name])),v)}</select>`;
+    else if(type==='module')input=`<select class="inp" id="${id}" data-k="${k}">${opts([['','(ไม่ระบุ)']].concat((A.cfg.modules||[]).map(m=>[m.id,m.id+' · '+m.title])),v)}</select>`;
+    else if(type==='media')input=`<div class="medrow"><input class="inp" id="${id}" data-k="${k}" list="medlist" value="${esc(v)}"><span class="btn gh sm filebtn">อัปโหลด<input type="file" data-up="${k}" accept="video/mp4,video/webm,video/quicktime,image/png,image/jpeg,image/webp,image/gif"></span></div>`;
+    else input=`<input class="inp" id="${id}" data-k="${k}" value="${esc(v)}">`;
+    return `<div class="fld"><label for="${id}">${label}</label>${input}${hint?`<p class="hint">${hint}</p>`:''}</div>`;
+  }).join('');
+  return `<form class="form" data-f="admin"><h3>${isNew?'เพิ่มรายการใหม่':'แก้ไข '+esc(r.__orig)}</h3>${f}
+   <datalist id="medlist">${mediaList.map(m=>`<option value="${esc(m)}">`).join('')}</datalist>
+   <p class="err" id="aerr"></p>
+   <div class="row" style="justify-content:space-between;margin-top:10px">${isNew?'<span></span>':`<button class="btn ${A.adm.del?'red':'gh'} sm" type="button" data-act="adel">${A.adm.del?'ยืนยันลบรายการนี้':'ลบ'}</button>`}
+   <span class="row"><button class="btn gh sm" type="button" data-act="acancel">ยกเลิก</button><button class="btn sm" type="submit" id="asave">บันทึก</button></span></div></form>`;
+}
+function collectForm(){
+  const row={};
+  document.querySelectorAll('form[data-f=admin] [data-k]').forEach(el=>{row[el.dataset.k]=el.type==='checkbox'?el.checked:el.value});
+  return row;
+}
+async function uploadFile(file,field){
+  const msg=$('#upmsg');
+  if(file.size>30*1024*1024){toast('ไฟล์ใหญ่เกิน 30 MB ให้อัปโหลดเข้าโฟลเดอร์ Drive โดยตรงแล้วกดซิงก์');return}
+  if(msg)msg.textContent='กำลังอัปโหลด '+file.name+'…';else toast('กำลังอัปโหลด '+file.name+'…');
+  const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]||'');fr.onerror=()=>rej(new Error('อ่านไฟล์ไม่ได้'));fr.readAsDataURL(file)});
+  try{
+    const r=await call('adminUpload',{name:file.name,mime:file.type||'application/octet-stream',base64:b64});
+    A.cfg.media=r.media;if(A.adm.info&&!A.adm.info.error)A.adm.info.media=r.media;
+    if(field&&A.adm.sel){A.adm.sel=Object.assign(collectForm(),{__orig:A.adm.sel.__orig});A.adm.sel[field]=r.name}
+    toast('อัปโหลด '+r.name+' แล้ว');render(true);
+  }catch(e){toast(e.message);if(msg)msg.textContent=''}
+}
+
+function render(keepScroll){
+  if(!A.cfg)return;
+  navHTML();meChip();
+  $('#footName').textContent=(S().site_name||'PAC Academy')+' · PAC Corporation (Thailand) Co., Ltd.';
+  $('#footContact').textContent=S().contact?'ติดต่อ '+S().contact:'';
+  const r=cur(),dash=r.indexOf('-'),head=dash>0?r.slice(0,dash):r,arg=dash>0?r.slice(dash+1):'';
+  let html;
+  if(A.cfg.gate&&!A.me)html=gateView();
+  else if(head==='admin')html=V.admin(arg);
+  else if(V[head]&&(['a','c','m','pre','post','cert'].includes(head)?arg:true))html=V[head](arg);
+  else html=V.home();
+  const y=window.scrollY;
+  $('#main').innerHTML=html;
+  if(keepScroll)window.scrollTo(0,y);
+  drawCop();
+}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act;
+  if(a==='close')closeDlg();
+  if(a==='toac'){const n=document.getElementById('academies');if(n)n.scrollIntoView({behavior:'smooth'})}
+  if(a==='login')openLogin(cur());
+  if(a==='lback'){DLG.step='email';DLG.err='';drawDlg();focusDlg()}
+  if(a==='logout'){try{await call('logout')}catch(_){}setToken('');A.me=null;A.review={};A.quiz={};closeDlg();await load().catch(()=>{});render();toast('ออกจากระบบแล้ว')}
+  if(a==='done'){
+    if(!needLogin())return;
+    const c=t.dataset.c,m=t.dataset.m,was=done(c,m);t.disabled=true;
+    try{const st=await call('completeModule',{courseId:c,moduleId:m,done:!was});A.me.progress=st.progress;A.me.results=st.results;render(true);if(!was)toast('บันทึกว่าเรียนจบบทนี้แล้ว')}catch(err){toast(err.message);t.disabled=false}
+  }
+  if(a==='retake'){const k=t.dataset.c+':post';A.quiz[k]={mode:'take'};A.answers[k]={};render();window.scrollTo(0,0)}
+  if(a==='filter'){A.ui.filter=t.dataset.v;render(true)}
+  if(a==='pick'){const k=t.dataset.k;A.ui.pick[k]=t.dataset.v;if(k==='use'){delete A.ui.pick.ac;delete A.ui.pick.space}if(k==='ac')delete A.ui.pick.space;render(true)}
+  if(a==='reload-report'){A.report=null;render(true)}
+  if(a==='csv'){
+    const R=A.report,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+    const csv=['อีเมล,ชื่อ,ฝ่าย,ก่อนเรียน,หลังเรียนล่าสุด,หลังเรียนดีที่สุด,คะแนนเต็ม,บทที่จบ,จำนวนบท,ผ่านเกณฑ์'].concat((R.rows||[]).map(x=>[x.email,x.name,x.department,x.pre_score,x.post_latest,x.post_best,x.total,x.modules_done,x.modules_total,x.passed?'ผ่าน':''].map(q).join(','))).join('\n');
+    try{await navigator.clipboard.writeText(csv);$('#csvmsg').textContent='คัดลอกแล้ว วางใน Excel หรือ Google Sheets ได้เลย'}catch(err){$('#csvmsg').textContent='คัดลอกอัตโนมัติไม่ได้ เปิด Google Sheet ชีต Report แทน'}
+  }
+  if(a==='sync'){t.disabled=true;try{const r=await call('adminSyncMedia');A.cfg.media=r.media;A.adm.info.media=r.media;toast('ซิงก์แล้ว '+r.count+' ไฟล์');render(true)}catch(err){toast(err.message);t.disabled=false}}
+  if(a==='anew'){const t2=A.adm.table,row={__orig:''};FIELDS[t2].forEach(([k,,type])=>{row[k]=type==='bool'?true:''});if(t2==='Learners'){row.role='learner';row.status='active'}A.adm.sel=row;A.adm.del=false;render(true)}
+  if(a==='asel'){const k=t.dataset.k,r=A.adm.rows.find(x=>String(x[A.adm.key])===k);if(r){A.adm.sel=Object.assign({},r,{__orig:k});A.adm.del=false;render(true)}}
+  if(a==='acancel'){A.adm.sel=null;A.adm.del=false;render(true)}
+  if(a==='adel'){
+    if(!A.adm.del){A.adm.del=true;render(true);return}
+    t.disabled=true;
+    try{await call('adminDelete',{table:A.adm.table,key:A.adm.sel.__orig});A.adm.sel=null;A.adm.del=false;A.adm.rows=null;await load();toast('ลบแล้ว');render(true)}catch(err){toast(err.message);t.disabled=false}
+  }
+});
+$('#meBtn').addEventListener('click',()=>A.me&&A.me.name?openAccount():openLogin(cur()));
+$('#dlg').addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
+document.addEventListener('submit',async e=>{
+  const f=e.target.dataset.f;if(!f)return;e.preventDefault();
+  if(['email','code','profile'].includes(f))return dlgSubmit(f);
+  if(f==='quiz'){
+    const cid=e.target.dataset.c,kind=e.target.dataset.k,key=cid+':'+kind,qz=A.quiz[key];
+    const answers={};let miss=0;
+    qz.questions.forEach(q=>{const el=e.target.querySelector(`input[name="${CSS.escape(q.id)}"]:checked`);if(el)answers[q.id]=Number(el.value);else miss++});
+    if(miss){$('#qmsg').textContent='ยังตอบไม่ครบ '+miss+' ข้อ';return}
+    const b=$('#qsub');b.disabled=true;b.textContent='กำลังส่ง…';
+    try{const r=await call('submitQuiz',{courseId:cid,kind,answers});A.me.progress=r.state.progress;A.me.results=r.state.results;A.review[key]=r;A.quiz[key]=null;A.answers[key]={};render();window.scrollTo(0,0)}
+    catch(err){$('#qmsg').textContent=err.message;b.disabled=false;b.textContent='ส่งคำตอบ'}
+  }
+  if(f==='admin'){
+    const row=collectForm(),b=$('#asave');b.disabled=true;$('#aerr').textContent='';
+    try{const r=await call('adminSave',{table:A.adm.table,row,originalKey:A.adm.sel.__orig});A.adm.rows=null;A.adm.sel=Object.assign({},r.row,{__orig:String(r.row[A.adm.key])});await load();toast('บันทึกแล้ว');render(true)}
+    catch(err){$('#aerr').textContent=err.message;b.disabled=false}
+  }
+});
+document.addEventListener('change',e=>{
+  if(e.target.name&&e.target.closest('form[data-f=quiz]')){const fm=e.target.closest('form'),key=fm.dataset.c+':'+fm.dataset.k;(A.answers[key]=A.answers[key]||{})[e.target.name]=Number(e.target.value)}
+  if(e.target.id==='upAny'&&e.target.files[0])uploadFile(e.target.files[0],null);
+  if(e.target.dataset.up&&e.target.files[0])uploadFile(e.target.files[0],e.target.dataset.up);
+  if(e.target.id==='repc'){A.reportCourse=e.target.value;A.report=null;render(true)}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='cop'){A.ui.cop=Number(e.target.value);drawCop()}
+  if(['faqq','libq','admq'].includes(e.target.id)){
+    const id=e.target.id,pos=e.target.selectionStart;
+    if(id==='faqq')A.ui.faqQ=e.target.value;else if(id==='libq')A.ui.libQ=e.target.value;else{A.adm.q=e.target.value;if(A.adm.sel)A.adm.sel=Object.assign(collectForm(),{__orig:A.adm.sel.__orig})}
+    render(true);const n=$('#'+id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}
+  }
+});
+
+load().then(()=>{render();if(A.me&&!A.me.name)openLogin(cur())}).catch(e=>{
+  $('#main').innerHTML=`<section class="band"><div class="wrap"><h1>เปิดระบบไม่ได้</h1><p class="note" style="margin-top:14px">${esc(e.message)}</p></div></section>`;
+});
+}
+</script>
+</body>
+</html>
