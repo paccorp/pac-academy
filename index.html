@@ -167,6 +167,49 @@ details>div{padding:0 18px 16px;color:var(--mute)}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mute);font-size:14px;margin-top:40px}
 @media(max-width:900px){.hero .wrap,.mhead,.feat,.pick,.alay{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ring{display:none}.form{position:static;max-height:none}}
 @media(max-width:600px){.brand b{display:none}.top .wrap{gap:8px;padding-block:6px}.nav{order:3;flex-basis:100%}.me{max-width:200px}.step{grid-template-columns:44px minmax(0,1fr)}.step>.btn,.step>a.btn,.step>button{grid-column:1/-1}.dot{width:42px;height:42px}.case{grid-template-columns:minmax(0,1fr)}.feat .ph{min-height:200px}.stats{gap:10px}.stats b{font-size:26px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+.hx{position:relative;overflow:hidden;color:#fff;background:#10243d}
+.hx>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.34}
+.hx::before{content:"";position:absolute;inset:0;background:radial-gradient(110% 120% at 85% 15%,rgba(42,93,143,.55) 0,rgba(30,58,95,.82) 42%,rgba(13,30,52,.96) 100%)}
+.hx>.wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;padding-block:clamp(34px,6vw,76px) clamp(20px,3vw,34px)}
+.hx h1{font-size:clamp(32px,4.8vw,52px)}
+.hx h1 em{font-style:normal;background:linear-gradient(90deg,#ff9a4d,#4fd0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hx p.lead{font-size:18px;color:#d3e0ee;margin:16px 0 26px;max-width:32em}
+.hx .prod img{width:100%;height:auto;display:block;filter:drop-shadow(0 22px 26px rgba(0,0,0,.4))}
+.btn.ghw{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.hstats{position:relative;border-top:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
+.hstats .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.hstats .wrap>div{padding:16px 0}.hstats .wrap>div+div{border-left:1px solid rgba(255,255,255,.12);padding-left:clamp(12px,3vw,28px)}
+.hstats b{display:block;font:700 clamp(24px,3vw,32px) Prompt,sans-serif;color:#ff9a4d}.hstats span{font-size:14px;color:#c7d6e6}
+.shead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;margin-top:20px}
+.cc{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);text-decoration:none;color:var(--ink);transition:transform .15s}
+a.cc:hover{transform:translateY(-3px)}
+.cc .ph{position:relative;aspect-ratio:16/10;background:#2d4f78}
+.cc .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cc .ph .no{position:absolute;left:14px;bottom:-22px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:700 20px Prompt,sans-serif;color:#fff;background:var(--navy);border:3px solid var(--card)}
+.cc .ph .chip{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.94);color:var(--ink);max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.cc .bd{padding:32px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cc h3{font-size:18px;line-height:1.35}
+.cc p{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cc .meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute);margin-top:auto;padding-top:6px}
+.cc .meta b{color:var(--or2);font-weight:600}
+.cc .bar{height:8px}
+.prs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
+.prs figure{margin:0}
+.prs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block;background:var(--paper)}
+.prs figcaption{font-size:13.5px;color:var(--mute);margin-top:6px;line-height:1.4}
+.lib{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(16px,3vw,32px);margin-top:20px;align-items:start}
+.lside{display:grid;gap:4px;position:sticky;top:84px}
+.lside button{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:transparent;color:var(--mute);font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.lside button:hover{background:var(--paper);color:var(--ink)}
+.lside button.on{background:var(--navy);color:#fff}
+.lside button span{font-size:13px;opacity:.8}
+.drow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
+.drow small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.dic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font:700 13px Prompt,sans-serif;color:#fff;background:#7d8c9b}
+.dic.pdf{background:#d0473f}.dic.vid{background:var(--bl2)}.dic.sl{background:var(--or)}.dic.img{background:#2c9b6a}
+@media(max-width:900px){.hx>.wrap{grid-template-columns:minmax(0,1fr)}.hx .prod{max-width:520px}.prs{grid-template-columns:repeat(5,minmax(200px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.prs figure{scroll-snap-align:start}.lib{grid-template-columns:minmax(0,1fr)}.lside{position:static;display:flex;flex-wrap:wrap;gap:8px}.lside button{min-height:40px;border:1.5px solid var(--line);border-radius:999px}.lside button.on{border-color:var(--navy)}}
+@media(max-width:600px){.hstats span{font-size:12.5px}.hx p.lead{font-size:16px}.drow{grid-template-columns:44px minmax(0,1fr)}.drow .btn{grid-column:2;width:fit-content}.dic{width:42px;height:42px}}
 .envbar{padding:6px 16px;text-align:center;font:600 14px Prompt,sans-serif;color:#fff;background:repeating-linear-gradient(135deg,#c85410 0 14px,#e86b1c 14px 28px)}
 .envbar[hidden]{display:none}
 </style>
@@ -266,7 +309,9 @@ function videoHTML(v,tall){
   if(r.url)return `<div class="${cls}"><video controls preload="metadata" playsinline src="${esc(r.url)}"></video></div>`;
   return `<div class="${cls} miss">ยังไม่พบไฟล์ ${esc(r.miss)} ในโฟลเดอร์สื่อ</div>`;
 }
-function imgURL(v){const r=media(v);if(!r)return '';if(r.drive)return `https://drive.google.com/thumbnail?id=${r.drive}&sz=w1600`;if(r.url)return r.url;return ''}
+// page images named ui-*.jpg/png live next to index.html on GitHub Pages (img/); in the sandbox they come from the media folders
+const UIIMG='https://paccorpmkt-ai.github.io/pac-academy/img/';
+function imgURL(v){const r=media(v);if(!r)return /^ui-[\w.-]+\.(jpe?g|png|webp)$/i.test(String(v||'').trim())?UIIMG+String(v).trim():'';if(r.drive)return `https://drive.google.com/thumbnail?id=${r.drive}&sz=w1600`;if(r.url)return r.url;return ''}
 
 function loopSVG(){
   const seg=(d,c)=>`<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="16" stroke-linecap="round"/><path class="flow" d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
@@ -414,17 +459,21 @@ async function dlgSubmit(f){
 function needLogin(next){if(A.me&&A.me.name)return true;openLogin(next||cur());return false}
 
 const V={};
+const PRS=[['ui-pr-globalleaders.jpg','Global Leaders Conference 2026 · Royal Academy of Engineering'],['ui-pr-sydney.jpg','Sydney Build Expo'],['ui-pr-greentech.jpg','งาน Green Tech & Innovation 2026'],['ui-pr-innovation.jpg','งาน Innovation One Connection 2026'],['ui-pr-hq.jpg','สำนักงานใหญ่ PAC']];
+const vidMin=ms=>{let s=0;ms.forEach(m=>{const x=String(m.video_length||'').match(/^(\d+):(\d{2})$/);if(x)s+=Number(x[1])*60+Number(x[2])});return s?Math.max(1,Math.round(s/60)):0};
 V.home=()=>{
   const st=S(),cs=courses(),first=cs[0];
-  const acs=A.cfg.academies||[];
-  return `<section class="hero"><div class="ring"></div><div class="wrap">
-  <div><h1>${esc(st.site_name||'PAC Academy')}<br>เปลี่ยนความรู้ให้เป็นระบบ</h1>
+  const acs=A.cfg.academies||[],bg=imgURL('ui-hero-showroom.jpg'),pr=imgURL('ui-heatpump-range.png');
+  return `<section class="hx">${bg?`<img class="bg" src="${esc(bg)}" alt="">`:''}<div class="wrap">
+  <div><h1>${esc(st.site_name||'PAC Academy')}<br>เปลี่ยนความรู้ให้เป็น<em>พลังงาน</em></h1>
     <p class="lead">${esc(st.tagline||'')}</p>
-    <div class="row">${first?`<a class="btn" href="#c-${esc(first.id)}">${A.me&&pctDone(first)?'เรียนต่อ':'เริ่มเรียน'} ${esc(first.title.split(':')[0])}</a>`:''}<button class="btn gh" type="button" data-act="toac">ดู ${acs.length} Academy</button></div>
-    <div class="stats"><div><b>${acs.length}</b><span>Academy ครอบคลุมทุกฝ่าย</span></div><div><b>${cs.length}</b><span>คอร์สที่เปิดเรียน</span></div><div><b>${(A.cfg.modules||[]).length}</b><span>บทเรียนพร้อมวิดีโอ</span></div></div></div>
-  <div class="loopbox">${loopSVG()}</div></div></section>
+    <div class="row">${first?`<a class="btn" href="#c-${esc(first.id)}">${A.me&&pctDone(first)?'เรียนต่อ':'เริ่มเรียน'} ${esc(first.title.split(':')[0])}</a>`:''}<button class="btn ghw" type="button" data-act="toac">ดู ${acs.length} Academy</button></div></div>
+  <div class="prod">${pr?`<img src="${esc(pr)}" alt="เครื่อง PAC Heat Pump รุ่นต่าง ๆ">`:''}</div></div>
+  <div class="hstats"><div class="wrap"><div><b>${acs.length}</b><span>Academy ครอบคลุมทุกฝ่าย</span></div><div><b>${cs.length}</b><span>คอร์สที่เปิดเรียน</span></div><div><b>${(A.cfg.modules||[]).length}</b><span>บทเรียนพร้อมวิดีโอ</span></div></div></div></section>
+  ${cs.length?`<section class="band"><div class="wrap"><div class="shead"><h2>คอร์สที่เปิดเรียน</h2><a href="#courses">ดูคอร์สทั้งหมด</a></div><div class="cgrid">${cs.map(courseCard).join('')}</div></div></section>`:''}
+  <section class="band" style="padding-top:0"><div class="wrap"><h2>ภาพกิจกรรมของ PAC</h2>
+  <div class="prs">${PRS.map(([f,t])=>{const u=imgURL(f);return u?`<figure><img src="${esc(u)}" alt="${esc(t)}" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`:''}).join('')}</div></div></section>
   <section class="band paper" id="academies"><div class="wrap">
-  ${cs.map(c=>courseCard(c)).join('')}
   <h2>${acs.length} Academy ของ PAC</h2>
   <div class="grid">${acs.map(a=>{
     const n=cs.filter(c=>String(c.academy_id)===String(a.id)).length,link=String(a.link||'').trim();
@@ -433,17 +482,18 @@ V.home=()=>{
     <span class="chip${n?' go':link?' bl':''}">${n?`เปิดเรียน ${n} คอร์ส`:link?'เปิดดูได้':'กำลังรวบรวม'+(a.folders?` · ${esc(a.folders)} หมวด`:'')}</span></${href?'a':'div'}>`}).join('')}</div>
   </div></section>`;
 };
-function courseCard(c){
-  const img=imgURL(c.cover),ac=(A.cfg.academies||[]).find(a=>String(a.id)===String(c.academy_id));
-  return `<a class="feat" href="#c-${esc(c.id)}"><div class="ph">${img?`<img src="${esc(img)}" alt="">`:''}</div>
-   <div class="in">${ac?`<span class="chip">${esc(ac.name)}</span>`:''}<h2 style="color:#fff">${esc(c.title)}</h2><p>${esc(c.description)}</p>
-   <span class="btn" style="width:fit-content">${A.me?`ความคืบหน้า ${pctDone(c)}%`:'เริ่มเรียน'}</span></div></a>`;
+function courseCard(c,i){
+  const img=imgURL(c.cover),ac=(A.cfg.academies||[]).find(a=>String(a.id)===String(c.academy_id)),ms=cmods(c),vm=vidMin(ms),p=pctDone(c);
+  return `<a class="cc" href="#c-${esc(c.id)}"><div class="ph">${img?`<img src="${esc(img)}" alt="" loading="lazy">`:''}${ac?`<span class="chip">${esc(ac.name)}</span>`:''}<span class="no">${String((Number(i)||0)+1).padStart(2,'0')}</span></div>
+   <div class="bd"><h3>${esc(c.title)}</h3><p>${esc(c.description)}</p>
+   <div class="meta"><span>${ms.length} บท${vm?` · วิดีโอราว ${vm} นาที`:''}</span><b>${A.me?`เรียนแล้ว ${p}%`:'เริ่มเรียน →'}</b></div>
+   ${A.me?`<div class="bar"><i style="width:${p}%"></i></div>`:''}</div></a>`;
 }
-V.courses=()=>`<section class="band"><div class="wrap"><h1>คอร์สเรียน</h1><p class="mute" style="margin:10px 0 22px">${courses().length} คอร์สที่เปิดเรียน</p>${courses().map(courseCard).join('')||'<p class="mute">ยังไม่มีคอร์สที่เผยแพร่</p>'}</div></section>`;
+V.courses=()=>{const cs=courses();return `<section class="band"><div class="wrap"><h1>คอร์สเรียน</h1><p class="mute" style="margin:10px 0 0;max-width:48em">${cs.length} คอร์สที่เปิดเรียน ทุกคอร์สมีแบบทดสอบก่อนและหลังเรียน และรับใบรับรองเมื่อผ่านเกณฑ์</p>${cs.length?`<div class="cgrid">${cs.map(courseCard).join('')}</div>`:'<p class="mute" style="margin-top:20px">ยังไม่มีคอร์สที่เผยแพร่</p>'}</div></section>`};
 V.a=id=>{
   const a=(A.cfg.academies||[]).find(x=>String(x.id)===id);if(!a)return notFound();
   const cs=courses().filter(c=>String(c.academy_id)===id);
-  return `<section class="band"><div class="wrap"><div class="crumb"><a href="#home">${esc(S().site_name)}</a> / Academy</div><h1>${esc(a.name)}</h1><p class="mute" style="margin:10px 0 22px">${esc(a.description)}</p>${cs.map(courseCard).join('')||'<p class="mute">ยังไม่มีคอร์สใน Academy นี้</p>'}</div></section>`;
+  return `<section class="band"><div class="wrap"><div class="crumb"><a href="#home">${esc(S().site_name)}</a> / Academy</div><h1>${esc(a.name)}</h1><p class="mute" style="margin:10px 0 0">${esc(a.description)}</p>${cs.length?`<div class="cgrid">${cs.map(courseCard).join('')}</div>`:'<p class="mute" style="margin-top:20px">ยังไม่มีคอร์สใน Academy นี้</p>'}</div></section>`;
 };
 V.c=id=>{
   const c=course(id);if(!c)return notFound();
@@ -541,13 +591,16 @@ V.cert=id=>{
    <p class="small mute" style="text-align:center;margin-top:14px">บันทึกภาพหน้าจอเพื่อเก็บใบรับรอง</p></div></section>`;
 };
 V.library=()=>{
-  const q=A.ui.libQ.trim().toLowerCase(),rows=(A.cfg.library||[]).filter(d=>!q||[d.title,d.type,d.location].join(' ').toLowerCase().includes(q));
+  const all=A.cfg.library||[],q=A.ui.libQ.trim().toLowerCase(),ty=d=>String(d.type||'อื่น ๆ');
+  const types=['ทั้งหมด'].concat([...new Set(all.map(ty))]),T=types.includes(A.ui.libT)?A.ui.libT:'ทั้งหมด';
+  const rows=all.filter(d=>(T==='ทั้งหมด'||ty(d)===T)&&(!q||[d.title,d.type,d.location].join(' ').toLowerCase().includes(q)));
+  const ic=t=>({'PDF':['pdf','PDF'],'วิดีโอ':['vid','▶'],'สไลด์':['sl','สไลด์'],'รูปภาพ':['img','รูป']})[t]||['',esc(t.slice(0,4))];
   return `<section class="band"><div class="wrap"><h1>คลังความรู้</h1>
-  <p class="mute" style="margin:12px 0 18px;max-width:48em">เอกสาร วิดีโอ และสื่อประกอบการเรียน พร้อมตำแหน่งจัดเก็บในโครงสร้าง 14 Academy</p>
-  <input class="search" id="libq" type="search" placeholder="ค้นหาเอกสาร เช่น Pooltemper, โบรชัวร์, ติดตั้ง" value="${esc(A.ui.libQ)}" aria-label="ค้นหาเอกสาร">
-  <div class="tbl" style="margin-top:16px"><table class="stack"><thead><tr><th>เอกสาร</th><th>ประเภท</th><th>ตำแหน่งจัดเก็บ</th><th></th></tr></thead><tbody>
-  ${rows.map(d=>`<tr><td>${esc(d.title)}</td><td><span class="chip ${d.type==='วิดีโอ'?'bl':''}">${esc(d.type)}</span></td><td class="mute">${esc(d.location)}</td><td>${/^https:\/\//.test(String(d.link||''))?`<a class="btn gh sm" href="${esc(d.link)}" target="_blank" rel="noopener">เปิด</a>`:''}</td></tr>`).join('')||`<tr><td colspan="4" class="mute">ไม่พบเอกสารที่ตรงกับคำค้น</td></tr>`}
-  </tbody></table></div></div></section>`;
+  <p class="mute" style="margin:12px 0 0;max-width:48em">เอกสาร วิดีโอ และสื่อประกอบการเรียน ${all.length} รายการ พร้อมตำแหน่งจัดเก็บในโครงสร้าง 14 Academy</p>
+  <div class="lib"><div class="lside" role="group" aria-label="กรองตามประเภท">${types.map(t=>`<button type="button" class="${T===t?'on':''}" data-act="libt" data-v="${esc(t)}" aria-pressed="${T===t}">${esc(t)}<span>${t==='ทั้งหมด'?all.length:all.filter(d=>ty(d)===t).length}</span></button>`).join('')}</div>
+  <div><input class="search" id="libq" type="search" placeholder="ค้นหาเอกสาร เช่น Pooltemper, โบรชัวร์, ติดตั้ง" value="${esc(A.ui.libQ)}" aria-label="ค้นหาเอกสาร">
+  <div style="margin-top:8px">${rows.map(d=>{const [k,l]=ic(ty(d));return `<div class="drow"><span class="dic ${k}" aria-hidden="true">${l}</span><div>${esc(d.title)}<small>${esc(ty(d))} · ${esc(d.location)}</small></div>${/^https:\/\//.test(String(d.link||''))?`<a class="btn gh sm" href="${esc(d.link)}" target="_blank" rel="noopener">เปิด</a>`:''}</div>`}).join('')||'<p class="mute" style="padding:18px 4px">ไม่พบเอกสารที่ตรงกับคำค้น</p>'}</div></div></div>
+  </div></section>`;
 };
 const PICKQ=[
  {k:'use',q:'ต้องการความร้อนไปใช้กับอะไร',o:[['water','น้ำร้อนห้องพักหรืออาคาร'],['pool','สระว่ายน้ำ สปา หรือออนเซ็น'],['ind','ความร้อนอุตสาหกรรม 80°C ขึ้นไป']]},
@@ -765,6 +818,7 @@ document.addEventListener('click',async e=>{
   }
   if(a==='retake'){const k=t.dataset.k;delete A.review[k];A.quiz[k]={mode:'take'};A.answers[k]={};render();window.scrollTo(0,0)}
   if(a==='filter'){A.ui.filter=t.dataset.v;render(true)}
+  if(a==='libt'){A.ui.libT=t.dataset.v;render(true)}
   if(a==='pick'){const k=t.dataset.k;A.ui.pick[k]=t.dataset.v;if(k==='use'){delete A.ui.pick.ac;delete A.ui.pick.space}if(k==='ac')delete A.ui.pick.space;render(true)}
   if(a==='reload-report'){A.report=null;render(true)}
   if(a==='csv'){
