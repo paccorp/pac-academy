@@ -397,15 +397,17 @@ function meChip(){
   $('#meName').textContent=m?(m.name||who(m.email)):LG();
   $('#meIni').textContent=m?((m.name||m.email).trim()[0]||'?').toUpperCase():'?';
 }
-const DLG={step:'email',email:'',err:'',busy:false};
-function openLogin(next){if(next)A.pending=next;DLG.step=A.me&&!A.me.name?'profile':NAMEMODE()?'reg':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
-function openAccount(){DLG.step=A.me?'account':NAMEMODE()?'reg':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
+const DLG={step:'email',email:'',err:'',busy:false,name:undefined,dept:undefined};
+function openLogin(next){if(next)A.pending=next;DLG.name=DLG.dept=undefined;DLG.step=A.me&&!A.me.name?'profile':NAMEMODE()?'reg':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
+function openAccount(){DLG.name=DLG.dept=undefined;DLG.step=A.me?'account':NAMEMODE()?'reg':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
 function closeDlg(){$('#dlg').hidden=true}
 function focusDlg(){setTimeout(()=>{const f=$('#dlgBox input,#dlgBox select');if(f)f.focus()},40)}
 function drawDlg(){
   const st=S(),b=$('#dlgBox'),busy=DLG.busy?' disabled':'';
-  const deps=(st.departments||[]).map(d=>`<option${A.me&&A.me.department===d?' selected':''}>${esc(d)}</option>`).join('');
-  const profileForm=`<label for="pName">ชื่อ-นามสกุล</label><input class="inp" id="pName" maxlength="80" autocomplete="name" value="${esc(A.me&&A.me.name||'')}">
+  // keep what the learner typed when the form is redrawn (busy state, or an error from the server)
+  const nm=DLG.name!==undefined?DLG.name:(A.me&&A.me.name||''),dp=DLG.dept!==undefined?DLG.dept:(A.me&&A.me.department);
+  const deps=(st.departments||[]).map(d=>`<option${dp===d?' selected':''}>${esc(d)}</option>`).join('');
+  const profileForm=`<label for="pName">ชื่อ-นามสกุล</label><input class="inp" id="pName" maxlength="80" autocomplete="name" value="${esc(nm)}">
     <label for="pDept">ฝ่าย</label><select class="inp" id="pDept">${deps}</select>`;
   if(DLG.step==='reg')b.innerHTML=`<form data-f="reg"><h2 style="font-size:24px">ลงทะเบียนเข้าเรียน</h2>
     <p class="mute small" style="margin-top:6px">กรอกครั้งเดียว เครื่องนี้จะจำไว้ ถ้าเปลี่ยนเครื่องให้กรอก${esc(st.id_label||'เบอร์มือถือ')}และชื่อเดิม ระบบจะดึงผลการเรียนเดิมกลับมา</p>${profileForm}
@@ -436,7 +438,7 @@ async function dlgSubmit(f){
   DLG.err='';
   try{
     if(f==='reg'){
-      const name=$('#pName').value,department=$('#pDept').value;DLG.ident=$('#pId').value.trim();DLG.busy=true;drawDlg();
+      const name=$('#pName').value,department=$('#pDept').value;DLG.name=name;DLG.dept=department;DLG.ident=$('#pId').value.trim();DLG.busy=true;drawDlg();
       const r=await call('register',{name,department,ident:DLG.ident});
       setToken(r.token);await load();DLG.step='';toast(r.returning?'ยินดีต้อนรับกลับ ดึงผลการเรียนเดิมแล้ว':'ลงทะเบียนแล้ว เริ่มเรียนได้เลย');
     }else if(f==='email'){
@@ -448,7 +450,7 @@ async function dlgSubmit(f){
       setToken(r.token);await load();
       DLG.step=r.needProfile?'profile':'';
     }else if(f==='profile'){
-      const name=$('#pName').value,department=$('#pDept').value;DLG.busy=true;drawDlg();
+      const name=$('#pName').value,department=$('#pDept').value;DLG.name=name;DLG.dept=department;DLG.busy=true;drawDlg();
       await call('saveProfile',{name,department});await load();DLG.step='';toast('บันทึกข้อมูลแล้ว');
     }
   }catch(e){DLG.err=e.message}
@@ -810,7 +812,7 @@ document.addEventListener('click',async e=>{
   if(a==='login')openLogin(cur());
   if(a==='toemail'){DLG.step='email';DLG.err='';drawDlg();focusDlg()}
   if(a==='lback'){DLG.step='email';DLG.err='';drawDlg();focusDlg()}
-  if(a==='logout'){try{await call('logout')}catch(_){}setToken('');A.me=null;A.review={};A.quiz={};closeDlg();await load().catch(()=>{});render();toast('ออกจากระบบแล้ว')}
+  if(a==='logout'){try{await call('logout')}catch(_){}setToken('');A.me=null;A.review={};A.quiz={};DLG.ident='';DLG.email='';closeDlg();await load().catch(()=>{});render();toast('ออกจากระบบแล้ว')}
   if(a==='done'){
     if(!needLogin())return;
     const c=t.dataset.c,m=t.dataset.m,was=done(c,m);t.disabled=true;
