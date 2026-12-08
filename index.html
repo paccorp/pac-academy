@@ -311,7 +311,7 @@ function videoHTML(v,tall){
 }
 // page images named ui-*.jpg/png live next to index.html on GitHub Pages (img/); in the sandbox they come from the media folders
 const UIIMG='https://paccorpmkt-ai.github.io/pac-academy/img/';
-function imgURL(v){const r=media(v);if(!r)return /^ui-[\w.-]+\.(jpe?g|png|webp)$/i.test(String(v||'').trim())?UIIMG+String(v).trim():'';if(r.drive)return `https://drive.google.com/thumbnail?id=${r.drive}&sz=w1600`;if(r.url)return r.url;return ''}
+function imgURL(v){const r=media(v);if(!r||r.miss)return /^ui-[\w.-]+\.(jpe?g|png|webp)$/i.test(String(v||'').trim())?UIIMG+String(v).trim():'';if(r.drive)return `https://drive.google.com/thumbnail?id=${r.drive}&sz=w1600`;if(r.url)return r.url;return ''}
 
 function loopSVG(){
   const seg=(d,c)=>`<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".18" stroke-width="16" stroke-linecap="round"/><path class="flow" d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
