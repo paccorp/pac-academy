@@ -167,9 +167,12 @@ details>div{padding:0 18px 16px;color:var(--mute)}
 footer{border-top:1px solid var(--line);padding:22px 0;color:var(--mute);font-size:14px;margin-top:40px}
 @media(max-width:900px){.hero .wrap,.mhead,.feat,.pick,.alay{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ring{display:none}.form{position:static;max-height:none}}
 @media(max-width:600px){.brand b{display:none}.top .wrap{gap:8px;padding-block:6px}.nav{order:3;flex-basis:100%}.me{max-width:200px}.step{grid-template-columns:44px minmax(0,1fr)}.step>.btn,.step>a.btn,.step>button{grid-column:1/-1}.dot{width:42px;height:42px}.case{grid-template-columns:minmax(0,1fr)}.feat .ph{min-height:200px}.stats{gap:10px}.stats b{font-size:26px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+.envbar{padding:6px 16px;text-align:center;font:600 14px Prompt,sans-serif;color:#fff;background:repeating-linear-gradient(135deg,#c85410 0 14px,#e86b1c 14px 28px)}
+.envbar[hidden]{display:none}
 </style>
 </head>
 <body>
+<div class="envbar" id="envBar" hidden></div>
 <header class="top"><div class="wrap">
   <a class="brand" href="#home"><img id="logoImg" alt="PAC regenerating energy" hidden><span id="logoTxt" style="font:700 22px Prompt,sans-serif;color:#e86b1c">PAC</span><b>Academy</b></a>
   <nav class="nav" id="nav"></nav>
@@ -193,7 +196,8 @@ const TK='pacacademy.token';
 const A={cfg:null,me:null,token:'',quiz:{},answers:{},review:{},report:null,reportCourse:'',adm:{table:'',rows:null,key:'',sel:null,q:'',info:null,del:false},ui:{faqQ:'',libQ:'',filter:'ทั้งหมด',pick:{},cop:4},pending:null};
 try{A.token=localStorage.getItem(TK)||''}catch(e){}
 
-const API_URL='https://script.google.com/macros/s/AKfycby7pv94-HS5tWecMc0vT9M9I_5pIaQI0dJDUa08a2J0YGif1rx4Hr_q_7octfwQJYF1Uw/exec';
+// live backend; the sandbox build sets window.PAC_API_URL to the sandbox backend instead
+const API_URL=window.PAC_API_URL||'https://script.google.com/macros/s/AKfycby7pv94-HS5tWecMc0vT9M9I_5pIaQI0dJDUa08a2J0YGif1rx4Hr_q_7octfwQJYF1Uw/exec';
 function call(action,payload){
   return new Promise((res,rej)=>{
     const done=r=>{
@@ -213,6 +217,12 @@ function call(action,payload){
       .then(done,()=>fail(new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองรีเฟรชหน้าอีกครั้ง')));
   });
 }
+// test environments show a stripe on every page so nobody mistakes them for the live system
+function envBar(env){
+  const n=$('#envBar');if(!n)return;
+  const t={sandbox:'SANDBOX · ระบบทดสอบ ข้อมูลในนี้ไม่ใช่ข้อมูลจริง',local:'LOCAL SANDBOX · ทดสอบออฟไลน์ในเครื่อง รีเฟรชแล้วข้อมูลจะเริ่มใหม่'}[env];
+  n.hidden=!env;if(env)n.textContent=t||('ENV: '+env);
+}
 function setToken(t){A.token=t||'';try{t?localStorage.setItem(TK,t):localStorage.removeItem(TK)}catch(e){}}
 let toastT=null;
 function toast(t){const n=$('#toast');n.textContent=t;n.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>n.hidden=true,4200)}
@@ -220,10 +230,14 @@ async function load(){
   const c=await call('config');
   if(c.sessionExpired)setToken('');
   A.cfg=c;A.me=c.me;
+  envBar(c.env);
   const u=imgURL('pac-logo.png');if(u&&u!==LOGO){LOGO=u;$('#logoImg').src=u;$('#logoImg').hidden=false;$('#logoTxt').hidden=true}
 }
 
 const S=()=>A.cfg.settings||{};
+const NAMEMODE=()=>S().login_mode==='name';
+const LG=()=>NAMEMODE()?'ลงทะเบียน':'เข้าสู่ระบบ';
+const who=e=>String(e||'').startsWith('id:')?(S().id_label||'เบอร์มือถือ')+' '+String(e).slice(3):String(e||'');
 const courses=()=>A.cfg.courses||[];
 const course=id=>courses().find(c=>String(c.id)===String(id));
 const mod=id=>(A.cfg.modules||[]).find(m=>String(m.id)===String(id));
@@ -335,12 +349,12 @@ function navHTML(){
 }
 function meChip(){
   const m=A.me;
-  $('#meName').textContent=m?(m.name||m.email):'เข้าสู่ระบบ';
+  $('#meName').textContent=m?(m.name||who(m.email)):LG();
   $('#meIni').textContent=m?((m.name||m.email).trim()[0]||'?').toUpperCase():'?';
 }
 const DLG={step:'email',email:'',err:'',busy:false};
-function openLogin(next){if(next)A.pending=next;DLG.step=A.me&&!A.me.name?'profile':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
-function openAccount(){DLG.step=A.me?'account':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
+function openLogin(next){if(next)A.pending=next;DLG.step=A.me&&!A.me.name?'profile':NAMEMODE()?'reg':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
+function openAccount(){DLG.step=A.me?'account':NAMEMODE()?'reg':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
 function closeDlg(){$('#dlg').hidden=true}
 function focusDlg(){setTimeout(()=>{const f=$('#dlgBox input,#dlgBox select');if(f)f.focus()},40)}
 function drawDlg(){
@@ -348,6 +362,11 @@ function drawDlg(){
   const deps=(st.departments||[]).map(d=>`<option${A.me&&A.me.department===d?' selected':''}>${esc(d)}</option>`).join('');
   const profileForm=`<label for="pName">ชื่อ-นามสกุล</label><input class="inp" id="pName" maxlength="80" autocomplete="name" value="${esc(A.me&&A.me.name||'')}">
     <label for="pDept">ฝ่าย</label><select class="inp" id="pDept">${deps}</select>`;
+  if(DLG.step==='reg')b.innerHTML=`<form data-f="reg"><h2 style="font-size:24px">ลงทะเบียนเข้าเรียน</h2>
+    <p class="mute small" style="margin-top:6px">กรอกครั้งเดียว เครื่องนี้จะจำไว้ ถ้าเปลี่ยนเครื่องให้กรอก${esc(st.id_label||'เบอร์มือถือ')}และชื่อเดิม ระบบจะดึงผลการเรียนเดิมกลับมา</p>${profileForm}
+    <label for="pId">${esc(st.id_label||'เบอร์มือถือ')}</label><input class="inp" id="pId" maxlength="40" required value="${esc(DLG.ident||'')}"${st.id_type==='code'?' autocomplete="off"':' type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx"'}>
+    <p class="err">${esc(DLG.err)}</p>
+    <div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn gh sm" type="button" data-act="toemail">ผู้ดูแลระบบ เข้าด้วยอีเมล</button><span class="row"><button class="btn gh sm" type="button" data-act="close">ยกเลิก</button><button class="btn sm" type="submit"${busy}>${DLG.busy?'กำลังบันทึก…':'เริ่มเรียน'}</button></span></div></form>`;
   if(DLG.step==='email')b.innerHTML=`<form data-f="email"><h2 style="font-size:24px">เข้าสู่ระบบ ${esc(st.site_name||'PAC Academy')}</h2>
     <p class="mute small" style="margin-top:6px">ใช้อีเมลอะไรก็ได้ เช่น Gmail หรืออีเมลบริษัท ระบบจะส่งรหัส 6 หลักไปให้ ไม่ต้องตั้งรหัสผ่าน</p>
     <label for="lEmail">อีเมล</label><input class="inp" id="lEmail" type="email" autocomplete="email" required value="${esc(DLG.email)}">
@@ -363,7 +382,7 @@ function drawDlg(){
     <p class="err">${esc(DLG.err)}</p>
     <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" type="submit"${busy}>บันทึก</button></div></form>`;
   if(DLG.step==='account')b.innerHTML=`<form data-f="profile"><h2 style="font-size:24px">บัญชีของฉัน</h2>
-    <p class="mute small" style="margin-top:6px">${esc(A.me.email)}${A.me.isAdmin?' · ผู้ดูแลระบบ':''}</p>${profileForm}
+    <p class="mute small" style="margin-top:6px">${esc(who(A.me.email))}${A.me.isAdmin?' · ผู้ดูแลระบบ':''}</p>${profileForm}
     <p class="err">${esc(DLG.err)}</p>
     <div class="row" style="justify-content:space-between;margin-top:8px"><button class="btn gh sm" type="button" data-act="logout">ออกจากระบบ</button><span class="row"><button class="btn gh sm" type="button" data-act="close">ปิด</button><button class="btn sm" type="submit"${busy}>บันทึก</button></span></div></form>`;
 }
@@ -371,7 +390,11 @@ async function dlgSubmit(f){
   if(DLG.busy)return;
   DLG.err='';
   try{
-    if(f==='email'){
+    if(f==='reg'){
+      const name=$('#pName').value,department=$('#pDept').value;DLG.ident=$('#pId').value.trim();DLG.busy=true;drawDlg();
+      const r=await call('register',{name,department,ident:DLG.ident});
+      setToken(r.token);await load();DLG.step='';toast(r.returning?'ยินดีต้อนรับกลับ ดึงผลการเรียนเดิมแล้ว':'ลงทะเบียนแล้ว เริ่มเรียนได้เลย');
+    }else if(f==='email'){
       DLG.email=$('#lEmail').value.trim();DLG.busy=true;drawDlg();
       await call('requestCode',{email:DLG.email});DLG.step='code';
     }else if(f==='code'){
@@ -430,11 +453,11 @@ V.c=id=>{
   return `<section class="band"><div class="wrap">
   <div class="crumb"><a href="#home">${esc(S().site_name)}</a>${ac?` / <a href="#a-${esc(ac.id)}">${esc(ac.name)}</a>`:''}</div>
   <h1>${esc(c.title)}</h1>
-  <p class="mute" style="margin:12px 0 20px;max-width:50em">${ms.length} บทเรียน · แบบทดสอบ ${c.quiz_count} ข้อ ทำก่อนเรียนและหลังเรียน · ผ่านเกณฑ์ ${pm}/${c.quiz_count} ข้อ รับใบรับรอง</p>
-  ${A.me?`<div class="row" style="justify-content:space-between"><b>ความคืบหน้า ${p}%</b><span class="mute small">${esc(A.me.name)}</span></div><div class="bar" style="margin-top:8px"><i style="width:${p}%"></i></div>`:`<div class="note">เข้าสู่ระบบเพื่อบันทึกความคืบหน้าและทำแบบทดสอบ <button class="btn sm" style="margin-left:8px" data-act="login">เข้าสู่ระบบ</button></div>`}
+  <p class="mute" style="margin:12px 0 20px;max-width:50em">${ms.length} บทเรียน · แบบทดสอบ ${c.quiz_count} ข้อ${c.quiz_bank>c.quiz_count?` สุ่มจากคลัง ${c.quiz_bank} ข้อ`:''} ทำก่อนเรียนและหลังเรียน · ผ่านเกณฑ์ ${pm}/${c.quiz_count} ข้อ รับใบรับรอง</p>
+  ${A.me?`<div class="row" style="justify-content:space-between"><b>ความคืบหน้า ${p}%</b><span class="mute small">${esc(A.me.name)}</span></div><div class="bar" style="margin-top:8px"><i style="width:${p}%"></i></div>`:`<div class="note">${LG()}เพื่อบันทึกความคืบหน้าและทำแบบทดสอบ <button class="btn sm" style="margin-left:8px" data-act="login">${LG()}</button></div>`}
   <ol class="path">
    ${st(r.pre?'done':'',r.pre?'✓':'0','แบบทดสอบก่อนเรียน',r.pre?`ได้ ${r.pre.score}/${r.pre.total} คะแนน`:`${c.quiz_count} ข้อ วัดพื้นฐานก่อนเริ่ม`,r.pre?`<a class="btn gh sm" href="#pre-${esc(c.id)}">ดูผล</a>`:`<a class="btn sm" href="#pre-${esc(c.id)}">เริ่มทำ</a>`)}
-   ${ms.map((m,i)=>st(done(c.id,m.id)?'done':'',done(c.id,m.id)?'✓':i+1,`บทที่ ${i+1} · ${esc(m.title)}`,`${esc(m.product||'')}${m.video_length?` · วิดีโอ ${esc(m.video_length)}`:''}`,`<a class="btn ${done(c.id,m.id)?'gh':'nv'} sm" href="#m-${esc(m.id)}">${done(c.id,m.id)?'ทบทวน':'เรียน'}</a>`)).join('')}
+   ${ms.map((m,i)=>st(done(c.id,m.id)?'done':'',done(c.id,m.id)?'✓':i+1,`บทที่ ${i+1} · ${esc(m.title)}`,`${esc(m.product||'')}${m.video_length?` · วิดีโอ ${esc(m.video_length)}`:''}${r['lesson:'+m.id]?` · แบบฝึกหัด ${r['lesson:'+m.id].score}/${r['lesson:'+m.id].total}`:''}`,`<a class="btn ${done(c.id,m.id)?'gh':'nv'} sm" href="#m-${esc(m.id)}">${done(c.id,m.id)?'ทบทวน':'เรียน'}</a>`)).join('')}
    ${st((r.post?'done':'')+(!(r.pre&&all)?' lock':''),r.post?'✓':ms.length+1,'แบบทดสอบหลังเรียน',r.post?`ล่าสุด ${r.post.score}/${r.post.total} · ดีที่สุด ${best}/${r.post.total}`:(r.pre&&all?'พร้อมทำแล้ว':`เปิดเมื่อทำแบบทดสอบก่อนเรียนและเรียนครบ ${ms.length} บท`),r.pre&&all?`<a class="btn sm" href="#post-${esc(c.id)}">${r.post?'ดูผล / ทำอีกครั้ง':'เริ่มทำ'}</a>`:`<button class="btn sm" disabled>ล็อก</button>`)}
    ${st(best>=pm&&r.post?'done':'lock',best>=pm&&r.post?'✓':ms.length+2,'ใบรับรอง',best>=pm&&r.post?'ผ่านเกณฑ์แล้ว':`ผ่านแบบทดสอบหลังเรียนตั้งแต่ ${pm} ข้อ`,best>=pm&&r.post?`<a class="btn sm" href="#cert-${esc(c.id)}">ดูใบรับรอง</a>`:`<button class="btn sm" disabled>ล็อก</button>`)}
   </ol></div></section>`;
@@ -453,49 +476,58 @@ V.m=id=>{
   ${(m.key_points||[]).length?`<div class="sec"><h2>สาระสำคัญ</h2><ul class="keys">${m.key_points.map(k=>`<li>${inline(k)}</li>`).join('')}</ul></div>`:''}
   ${md(m.content)}
   ${m.case_figure||m.case_text?`<div class="sec case"><span class="big">${esc(m.case_figure||'')}</span><p>${esc(m.case_text||'')}</p></div>`:''}
+  ${m.exercise_count?exerciseBox(c,m):''}
   <div class="sec row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:22px">
     <button class="btn ${isDone?'gh':''}" data-act="done" data-c="${esc(m.course_id)}" data-m="${esc(m.id)}">${isDone?'เรียนจบบทนี้แล้ว ✓':'ทำเครื่องหมายว่าเรียนจบบทนี้'}</button>
     ${next?`<a class="btn nv" href="#m-${esc(next.id)}">บทถัดไป: ${esc(next.title)}</a>`:`<a class="btn nv" href="#c-${esc(m.course_id)}">กลับไปหน้าคอร์ส</a>`}</div>
   </div></section>`;
 };
-function quizView(kind,cid){
+function exerciseBox(c,m){
+  const r=c?res(c.id)['lesson:'+m.id]:null;
+  return `<div class="sec score" style="background:var(--warm)"><div><h2 style="margin:0">แบบฝึกหัดท้ายบท</h2><p class="mute small" style="margin-top:4px">${m.exercise_count} ข้อ สุ่มใหม่ทุกครั้ง ดูเฉลยพร้อมคำอธิบายทันที ทำซ้ำได้ไม่จำกัด ทำแล้วระบบบันทึกว่าเรียนจบบทนี้ให้อัตโนมัติ</p></div>
+   <div class="row" style="margin-left:auto">${r?`<span class="mute small">ล่าสุด <b>${r.score}/${r.total}</b></span>`:''}<a class="btn" href="#x-${esc(m.id)}">${r?'ดูผล / ทำอีกครั้ง':'เริ่มทำแบบฝึกหัด'}</a></div></div>`;
+}
+function quizView(kind,cid,mid){
   const c=course(cid);if(!c)return notFound();
-  const label=kind==='pre'?'แบบทดสอบก่อนเรียน':'แบบทดสอบหลังเรียน',r=res(cid),key=cid+':'+kind;
-  const head=`<div class="crumb"><a href="#c-${esc(cid)}">${esc(c.title)}</a> / ${label}</div><h1>${label}</h1>`;
-  if(!A.me||!A.me.name)return `<section class="band"><div class="wrap">${head}<p class="mute" style="margin:12px 0 20px">เข้าสู่ระบบก่อน เพื่อบันทึกคะแนนในรายงานผล</p><button class="btn" data-act="login">เข้าสู่ระบบ</button></div></section>`;
+  const m=mid?mod(mid):null,tag=mid?'lesson:'+mid:kind;
+  const label=mid?'แบบฝึกหัดท้ายบท':kind==='pre'?'แบบทดสอบก่อนเรียน':'แบบทดสอบหลังเรียน',r=res(cid),key=cid+':'+tag;
+  const ms=mid?cmods(c):[],mi=m?ms.indexOf(m):-1,nextM=mi>=0?ms[mi+1]:null;
+  const head=`<div class="crumb"><a href="#c-${esc(cid)}">${esc(c.title)}</a>${m?` / <a href="#m-${esc(m.id)}">บทที่ ${mi+1}</a>`:''} / ${label}</div><h1>${label}${m?`<span class="mute" style="display:block;font-size:.55em;margin-top:6px">${esc(m.title)}</span>`:''}</h1>`;
+  if(!A.me||!A.me.name)return `<section class="band"><div class="wrap">${head}<p class="mute" style="margin:12px 0 20px">${LG()}ก่อน เพื่อบันทึกคะแนนในรายงานผล</p><button class="btn" data-act="login">${LG()}</button></div></section>`;
   const rv=A.review[key],mode=A.quiz[key]&&A.quiz[key].mode;
-  if(mode!=='take'&&(rv||r[kind])){
-    if(!rv){loadReview(cid,kind);return `<section class="band"><div class="wrap">${head}<div class="loading" style="min-height:30vh"><div><div class="spin"></div>กำลังโหลดผล…</div></div></div></section>`}
+  if(mode!=='take'&&(rv||r[tag])){
+    if(!rv){loadReview(cid,kind,mid);return `<section class="band"><div class="wrap">${head}<div class="loading" style="min-height:30vh"><div><div class="spin"></div>กำลังโหลดผล…</div></div></div></section>`}
     const passed=kind==='post'&&rv.score>=rv.passMark;
     return `<section class="band"><div class="wrap">${head}
-    <div class="score" style="margin-top:20px"><span class="big">${rv.score}/${rv.total}</span><div><b>${Math.round(rv.score/rv.total*100)}%</b><p class="mute small">${kind==='pre'?'ใช้เป็นคะแนนพื้นฐานเทียบกับหลังเรียน':passed?'ผ่านเกณฑ์ รับใบรับรองได้':`ยังไม่ถึงเกณฑ์ ${rv.passMark} ข้อ ทบทวนแล้วทำใหม่ได้`}</p></div>
-    <div class="row" style="margin-left:auto">${kind==='pre'?`<a class="btn" href="#c-${esc(cid)}">ไปเรียนบทแรก</a>`:passed?`<a class="btn" href="#cert-${esc(cid)}">ดูใบรับรอง</a><button class="btn gh" data-act="retake" data-c="${esc(cid)}">ทำอีกครั้ง</button>`:`<button class="btn" data-act="retake" data-c="${esc(cid)}">ทำอีกครั้ง</button>`}</div></div>
+    <div class="score" style="margin-top:20px"><span class="big">${rv.score}/${rv.total}</span><div><b>${Math.round(rv.score/rv.total*100)}%</b><p class="mute small">${mid?'อ่านคำอธิบายข้อที่พลาด แล้วลองทำชุดใหม่ได้':kind==='pre'?'ใช้เป็นคะแนนพื้นฐานเทียบกับหลังเรียน':passed?'ผ่านเกณฑ์ รับใบรับรองได้':`ยังไม่ถึงเกณฑ์ ${rv.passMark} ข้อ ทบทวนแล้วทำใหม่ได้`}</p></div>
+    <div class="row" style="margin-left:auto">${mid?`<button class="btn gh" data-act="retake" data-k="${esc(key)}">ทำชุดใหม่</button>${nextM?`<a class="btn" href="#m-${esc(nextM.id)}">บทถัดไป</a>`:`<a class="btn" href="#c-${esc(cid)}">กลับไปหน้าคอร์ส</a>`}`:kind==='pre'?`<a class="btn" href="#c-${esc(cid)}">ไปเรียนบทแรก</a>`:passed?`<a class="btn" href="#cert-${esc(cid)}">ดูใบรับรอง</a><button class="btn gh" data-act="retake" data-k="${esc(key)}">ทำอีกครั้ง</button>`:`<button class="btn" data-act="retake" data-k="${esc(key)}">ทำอีกครั้ง</button>`}</div></div>
     ${rv.review.map((q,i)=>`<div class="q"><h3>${i+1}. ${esc(q.question)}</h3>${q.choices.map((o,j)=>`<label class="${j===q.answer?'right':j===q.chosen?'wrong':''}"><input type="radio" disabled${j===q.chosen?' checked':''}>${esc(o)}</label>`).join('')}${q.explanation?`<p class="why">${q.chosen===q.answer?'ถูกต้อง':'เฉลย'}: ${esc(q.explanation)}</p>`:''}</div>`).join('')}
     </div></section>`;
   }
   const qz=A.quiz[key];
-  if(!qz||!qz.questions){if(!qz||!qz.loading)loadQuiz(cid,kind);return `<section class="band"><div class="wrap">${head}<div class="loading" style="min-height:30vh"><div><div class="spin"></div>กำลังเตรียมข้อสอบ…</div></div></div></section>`}
+  if(!qz||!qz.questions){if(!qz||!qz.loading)loadQuiz(cid,kind,mid);return `<section class="band"><div class="wrap">${head}<div class="loading" style="min-height:30vh"><div><div class="spin"></div>กำลังเตรียมข้อสอบ…</div></div></div></section>`}
   if(qz.error)return `<section class="band"><div class="wrap">${head}<p class="note">${esc(qz.error)}</p><a class="btn" style="margin-top:16px" href="#c-${esc(cid)}">กลับไปหน้าคอร์ส</a></div></section>`;
   const ans=A.answers[key]||{};
   return `<section class="band"><div class="wrap">${head}
   <p class="mute" style="margin:12px 0 6px">${qz.questions.length} ข้อ ตอบให้ครบทุกข้อแล้วกดส่งคำตอบ${kind==='pre'?' ทำได้ครั้งเดียว':''}</p>
-  <form data-f="quiz" data-c="${esc(cid)}" data-k="${kind}">${qz.questions.map((q,n)=>`<fieldset class="q"><legend style="position:absolute;left:-9999px">ข้อ ${n+1}</legend><h3>${n+1}. ${esc(q.question)}</h3>${q.choices.map((o,j)=>`<label><input type="radio" name="${esc(q.id)}" value="${j}"${ans[q.id]===j?' checked':''}>${esc(o)}</label>`).join('')}</fieldset>`).join('')}
+  <form data-f="quiz" data-c="${esc(cid)}" data-k="${kind}" data-m="${esc(mid||'')}" data-key="${esc(key)}">${qz.questions.map((q,n)=>`<fieldset class="q"><legend style="position:absolute;left:-9999px">ข้อ ${n+1}</legend><h3>${n+1}. ${esc(q.question)}</h3>${q.choices.map((o,j)=>`<label><input type="radio" name="${esc(q.id)}" value="${j}"${ans[q.id]===j?' checked':''}>${esc(o)}</label>`).join('')}</fieldset>`).join('')}
   <div class="row" style="margin-top:20px"><button class="btn" type="submit" id="qsub">ส่งคำตอบ</button><span class="err" id="qmsg"></span></div></form>
   </div></section>`;
 }
-async function loadQuiz(cid,kind){
-  const key=cid+':'+kind;A.quiz[key]={mode:'take',questions:null,loading:true};
-  try{const q=await call('getQuiz',{courseId:cid,kind});const qs=q.questions.slice();for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}A.quiz[key]={mode:'take',questions:qs}}
+async function loadQuiz(cid,kind,mid){
+  const key=cid+':'+(mid?'lesson:'+mid:kind);A.quiz[key]={mode:'take',questions:null,loading:true};
+  try{const q=await call('getQuiz',{courseId:cid,kind,moduleId:mid||''});const qs=q.questions.slice();for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}A.quiz[key]={mode:'take',questions:qs}}
   catch(e){A.quiz[key]={mode:'take',questions:[],error:e.message}}
   render(true);
 }
-async function loadReview(cid,kind){
-  const key=cid+':'+kind;if(A.review[key]===null)return;A.review[key]=null;
-  try{A.review[key]=await call('getReview',{courseId:cid,kind})}catch(e){toast(e.message);A.review[key]=undefined;return}
+async function loadReview(cid,kind,mid){
+  const key=cid+':'+(mid?'lesson:'+mid:kind);if(A.review[key]===null)return;A.review[key]=null;
+  try{A.review[key]=await call('getReview',{courseId:cid,kind,moduleId:mid||''})}catch(e){toast(e.message);A.review[key]=undefined;return}
   render(true);
 }
 V.pre=id=>quizView('pre',id);
 V.post=id=>quizView('post',id);
+V.x=id=>{const m=mod(id);return m?quizView('lesson',String(m.course_id),String(m.id)):notFound()};
 V.cert=id=>{
   const c=course(id);if(!c)return notFound();
   const r=res(id),pm=passMark(c);
@@ -550,7 +582,7 @@ V.faq=()=>{
   </div></section>`;
 };
 function notFound(){return `<section class="band"><div class="wrap"><h1>ไม่พบหน้านี้</h1><p class="mute" style="margin:12px 0 20px">เนื้อหาอาจถูกย้ายหรือยังไม่เผยแพร่</p><a class="btn" href="#home">กลับหน้าแรก</a></div></section>`}
-function gateView(){return `<section class="band"><div class="wrap" style="max-width:640px;text-align:center"><img src="${LOGO}" alt="PAC" style="height:60px"><h1 style="margin-top:18px">${esc(S().site_name)}</h1><p class="mute" style="margin:12px 0 22px">เข้าสู่ระบบด้วยอีเมลเพื่อเริ่มเรียน</p><button class="btn" data-act="login">เข้าสู่ระบบ</button></div></section>`}
+function gateView(){return `<section class="band"><div class="wrap" style="max-width:640px;text-align:center"><img src="${LOGO}" alt="PAC" style="height:60px"><h1 style="margin-top:18px">${esc(S().site_name)}</h1><p class="mute" style="margin:12px 0 22px">${NAMEMODE()?'ลงทะเบียนด้วยชื่อเพื่อเริ่มเรียน':'เข้าสู่ระบบด้วยอีเมลเพื่อเริ่มเรียน'}</p><button class="btn" data-act="login">${LG()}</button></div></section>`}
 
 V.report=()=>{
   if(!A.me||!A.me.isAdmin)return `<section class="band"><div class="wrap"><h1>รายงานผลผู้เรียน</h1><p class="mute" style="margin-top:12px">หน้านี้สำหรับผู้ดูแลระบบ</p></div></section>`;
@@ -572,7 +604,7 @@ V.report=()=>{
    <div class="tile"><b>${passed}</b><span>ผ่านเกณฑ์ ${R.passMark}/${R.total} รับใบรับรอง</span></div></div>
   ${rows.length?`<div class="sec"><div class="row" style="justify-content:space-between"><h2>รายชื่อผู้เรียน</h2><button class="btn gh sm" data-act="csv">คัดลอกเป็น CSV</button></div><p class="small mute" id="csvmsg"></p>
   <div class="tbl" style="margin-top:12px"><table class="stack"><thead><tr><th>ชื่อ</th><th>ฝ่าย</th><th class="r">ก่อนเรียน</th><th class="r">หลังเรียน (ดีที่สุด)</th><th class="r">เปลี่ยนแปลง</th><th class="r">บทที่จบ</th><th>สถานะ</th></tr></thead><tbody>
-  ${rows.map(x=>{const pre=x.pre_score,po=x.post_best;return `<tr><td>${esc(x.name||x.email)}<div class="small mute">${esc(x.email)}</div></td><td>${esc(x.department)}</td><td class="r">${pre===''?'—':pre+'/'+x.total}</td><td class="r">${po===''?'—':po+'/'+x.total}</td><td class="r">${pre!==''&&po!==''?(po-pre>=0?'+':'')+(po-pre):'—'}</td><td class="r">${x.modules_done}/${x.modules_total}</td><td>${x.passed?'<span class="chip ok">ผ่าน</span>':x.post_latest!==''?'<span class="chip wait">ยังไม่ผ่าน</span>':'<span class="chip">กำลังเรียน</span>'}</td></tr>`}).join('')}
+  ${rows.map(x=>{const pre=x.pre_score,po=x.post_best;return `<tr><td>${esc(x.name||who(x.email))}<div class="small mute">${esc(who(x.email))}</div></td><td>${esc(x.department)}</td><td class="r">${pre===''?'—':pre+'/'+x.total}</td><td class="r">${po===''?'—':po+'/'+x.total}</td><td class="r">${pre!==''&&po!==''?(po-pre>=0?'+':'')+(po-pre):'—'}</td><td class="r">${x.modules_done}/${x.modules_total}</td><td>${x.passed?'<span class="chip ok">ผ่าน</span>':x.post_latest!==''?'<span class="chip wait">ยังไม่ผ่าน</span>':'<span class="chip">กำลังเรียน</span>'}</td></tr>`}).join('')}
   </tbody></table></div></div>
   <div class="sec"><h2>สัดส่วนตอบถูกรายข้อ</h2><p class="mute small">แถบฟ้า = ก่อนเรียน (${R.preCount} คน) · แถบส้ม = หลังเรียน (${R.postCount} คน)</p>
   <div class="qbars">${R.questions.map((q,i)=>`<div class="qb" title="${esc(q.question)}"><b>ข้อ ${i+1}</b><div style="display:grid;gap:4px"><div class="tr"><i style="width:${q.pre||0}%;background:var(--bl)"></i></div><div class="tr"><i style="width:${q.post||0}%;background:var(--or)"></i></div></div><span class="mute">${q.pre==null?'—':q.pre+'%'} → ${q.post==null?'—':q.post+'%'}</span></div>`).join('')}</div>
@@ -596,7 +628,7 @@ const FIELDS={
  Cases:[['id','รหัส','text','เว้นว่างให้ระบบตั้งให้'],['order','ลำดับ','num'],['project','โครงการ','text'],['product','ผลิตภัณฑ์','text'],['detail','รายละเอียด','text'],['investment_mb','ลงทุน (ล้านบาท)','num'],['saving_baht_yr','ลดค่าไฟ (บาท/ปี)','num'],['co2_t_yr','ลดคาร์บอน (tCO₂e/ปี)','num'],['payback_yr','คืนทุน (ปี)','text'],PUB],
  Library:[['id','รหัส','text','เว้นว่างให้ระบบตั้งให้'],['order','ลำดับ','num'],['title','ชื่อเอกสาร','text'],['type','ประเภท','sel:PDF,วิดีโอ,สไลด์,รูปภาพ,เอกสาร,ลิงก์'],['location','ตำแหน่งจัดเก็บ','text'],['link','ลิงก์เปิดไฟล์','text','ลิงก์ที่ขึ้นต้นด้วย https:// เช่น Google Drive หรือ OneDrive'],PUB],
  Academies:[['id','รหัส','text'],['order','ลำดับ','num'],['name','ชื่อ Academy','text'],['description','คำอธิบาย','long'],['folders','จำนวนหมวดย่อย','num'],['link','ลิงก์หน้าภายใน','sel:,faq,library','ใช้เมื่อ Academy ยังไม่มีคอร์สแต่มีหน้าให้เปิด'],PUB],
- Learners:[['email','อีเมล','text'],['name','ชื่อ','text'],['department','ฝ่าย','text'],['role','บทบาท','sel:learner,admin'],['status','สถานะ','sel:active,blocked']],
+ Learners:[['email','อีเมล (หรือ id:เบอร์มือถือ สำหรับผู้ลงทะเบียนด้วยชื่อ)','text'],['name','ชื่อ','text'],['department','ฝ่าย','text'],['role','บทบาท','sel:learner,admin'],['status','สถานะ','sel:active,blocked']],
  Allowlist:[['email','อีเมล','text'],['note','หมายเหตุ','text']],
  Settings:[['key','ชื่อค่า','text'],['value','ค่า','long'],['note','คำอธิบาย','text']]
 };
@@ -708,7 +740,7 @@ function render(keepScroll){
   let html;
   if(A.cfg.gate&&!A.me)html=gateView();
   else if(head==='admin')html=V.admin(arg);
-  else if(V[head]&&(['a','c','m','pre','post','cert'].includes(head)?arg:true))html=V[head](arg);
+  else if(V[head]&&(['a','c','m','x','pre','post','cert'].includes(head)?arg:true))html=V[head](arg);
   else html=V.home();
   const y=window.scrollY;
   $('#main').innerHTML=html;
@@ -723,6 +755,7 @@ document.addEventListener('click',async e=>{
   if(a==='close')closeDlg();
   if(a==='toac'){const n=document.getElementById('academies');if(n)n.scrollIntoView({behavior:'smooth'})}
   if(a==='login')openLogin(cur());
+  if(a==='toemail'){DLG.step='email';DLG.err='';drawDlg();focusDlg()}
   if(a==='lback'){DLG.step='email';DLG.err='';drawDlg();focusDlg()}
   if(a==='logout'){try{await call('logout')}catch(_){}setToken('');A.me=null;A.review={};A.quiz={};closeDlg();await load().catch(()=>{});render();toast('ออกจากระบบแล้ว')}
   if(a==='done'){
@@ -730,13 +763,13 @@ document.addEventListener('click',async e=>{
     const c=t.dataset.c,m=t.dataset.m,was=done(c,m);t.disabled=true;
     try{const st=await call('completeModule',{courseId:c,moduleId:m,done:!was});A.me.progress=st.progress;A.me.results=st.results;render(true);if(!was)toast('บันทึกว่าเรียนจบบทนี้แล้ว')}catch(err){toast(err.message);t.disabled=false}
   }
-  if(a==='retake'){const k=t.dataset.c+':post';A.quiz[k]={mode:'take'};A.answers[k]={};render();window.scrollTo(0,0)}
+  if(a==='retake'){const k=t.dataset.k;delete A.review[k];A.quiz[k]={mode:'take'};A.answers[k]={};render();window.scrollTo(0,0)}
   if(a==='filter'){A.ui.filter=t.dataset.v;render(true)}
   if(a==='pick'){const k=t.dataset.k;A.ui.pick[k]=t.dataset.v;if(k==='use'){delete A.ui.pick.ac;delete A.ui.pick.space}if(k==='ac')delete A.ui.pick.space;render(true)}
   if(a==='reload-report'){A.report=null;render(true)}
   if(a==='csv'){
     const R=A.report,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const csv=['อีเมล,ชื่อ,ฝ่าย,ก่อนเรียน,หลังเรียนล่าสุด,หลังเรียนดีที่สุด,คะแนนเต็ม,บทที่จบ,จำนวนบท,ผ่านเกณฑ์'].concat((R.rows||[]).map(x=>[x.email,x.name,x.department,x.pre_score,x.post_latest,x.post_best,x.total,x.modules_done,x.modules_total,x.passed?'ผ่าน':''].map(q).join(','))).join('\n');
+    const csv=['อีเมล/รหัส,ชื่อ,ฝ่าย,ก่อนเรียน,หลังเรียนล่าสุด,หลังเรียนดีที่สุด,คะแนนเต็ม,บทที่จบ,จำนวนบท,ผ่านเกณฑ์'].concat((R.rows||[]).map(x=>[who(x.email),x.name,x.department,x.pre_score,x.post_latest,x.post_best,x.total,x.modules_done,x.modules_total,x.passed?'ผ่าน':''].map(q).join(','))).join('\n');
     try{await navigator.clipboard.writeText(csv);$('#csvmsg').textContent='คัดลอกแล้ว วางใน Excel หรือ Google Sheets ได้เลย'}catch(err){$('#csvmsg').textContent='คัดลอกอัตโนมัติไม่ได้ เปิด Google Sheet ชีต Report แทน'}
   }
   if(a==='sync'){t.disabled=true;try{const r=await call('adminSyncMedia');A.cfg.media=r.media;A.adm.info.media=r.media;toast('ซิงก์แล้ว '+r.count+' ไฟล์');render(true)}catch(err){toast(err.message);t.disabled=false}}
@@ -753,14 +786,14 @@ $('#meBtn').addEventListener('click',()=>A.me&&A.me.name?openAccount():openLogin
 $('#dlg').addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
 document.addEventListener('submit',async e=>{
   const f=e.target.dataset.f;if(!f)return;e.preventDefault();
-  if(['email','code','profile'].includes(f))return dlgSubmit(f);
+  if(['reg','email','code','profile'].includes(f))return dlgSubmit(f);
   if(f==='quiz'){
-    const cid=e.target.dataset.c,kind=e.target.dataset.k,key=cid+':'+kind,qz=A.quiz[key];
+    const cid=e.target.dataset.c,kind=e.target.dataset.k,mid=e.target.dataset.m,key=e.target.dataset.key,qz=A.quiz[key];
     const answers={};let miss=0;
     qz.questions.forEach(q=>{const el=e.target.querySelector(`input[name="${CSS.escape(q.id)}"]:checked`);if(el)answers[q.id]=Number(el.value);else miss++});
     if(miss){$('#qmsg').textContent='ยังตอบไม่ครบ '+miss+' ข้อ';return}
     const b=$('#qsub');b.disabled=true;b.textContent='กำลังส่ง…';
-    try{const r=await call('submitQuiz',{courseId:cid,kind,answers});A.me.progress=r.state.progress;A.me.results=r.state.results;A.review[key]=r;A.quiz[key]=null;A.answers[key]={};render();window.scrollTo(0,0)}
+    try{const r=await call('submitQuiz',{courseId:cid,kind,moduleId:mid,answers});A.me.progress=r.state.progress;A.me.results=r.state.results;A.review[key]=r;A.quiz[key]=null;A.answers[key]={};render();window.scrollTo(0,0)}
     catch(err){$('#qmsg').textContent=err.message;b.disabled=false;b.textContent='ส่งคำตอบ'}
   }
   if(f==='admin'){
@@ -770,7 +803,7 @@ document.addEventListener('submit',async e=>{
   }
 });
 document.addEventListener('change',e=>{
-  if(e.target.name&&e.target.closest('form[data-f=quiz]')){const fm=e.target.closest('form'),key=fm.dataset.c+':'+fm.dataset.k;(A.answers[key]=A.answers[key]||{})[e.target.name]=Number(e.target.value)}
+  if(e.target.name&&e.target.closest('form[data-f=quiz]')){const fm=e.target.closest('form'),key=fm.dataset.key;(A.answers[key]=A.answers[key]||{})[e.target.name]=Number(e.target.value)}
   if(e.target.id==='upAny'&&e.target.files[0])uploadFile(e.target.files[0],null);
   if(e.target.dataset.up&&e.target.files[0])uploadFile(e.target.files[0],e.target.dataset.up);
   if(e.target.id==='repc'){A.reportCourse=e.target.value;A.report=null;render(true)}
