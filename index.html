@@ -225,6 +225,8 @@ a.cc:hover{transform:translateY(-3px)}
 @media(max-width:600px){.hstats span{font-size:12.5px}.hx p.lead{font-size:16px}.drow{grid-template-columns:44px minmax(0,1fr)}.drow .btn{grid-column:2;width:fit-content}.dic{width:42px;height:42px}}
 .envbar{padding:6px 16px;text-align:center;font:600 14px Prompt,sans-serif;color:#fff;background:repeating-linear-gradient(135deg,#c85410 0 14px,#e86b1c 14px 28px)}
 .envbar[hidden]{display:none}
+.certact{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+@media print{@page{size:A4 landscape;margin:10mm}html,body{background:#fff!important}header.top,footer,.toast,.envbar,.certact,.certnote{display:none!important}main .band{padding:0!important;background:#fff!important}main .wrap{max-width:none!important;padding:0!important}.cert{max-width:none;min-height:186mm;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -614,11 +616,12 @@ V.cert=id=>{
   if(!A.me||!r.post||(r.postBest||0)<pm)return `<section class="band"><div class="wrap"><h1>ใบรับรอง</h1><p class="mute" style="margin:12px 0 20px">ผ่านแบบทดสอบหลังเรียนตั้งแต่ ${pm}/${c.quiz_count} ข้อ เพื่อรับใบรับรอง</p><a class="btn" href="#c-${esc(id)}">ไปหน้าคอร์ส</a></div></section>`;
   const d=new Date(r.passAt||r.post.at||Date.now()).toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
   const ac=(A.cfg.academies||[]).find(a=>String(a.id)===String(c.academy_id));
+  A.certData={id:c.id,site:S().site_name,name:A.me.name,dept:A.me.department,title:c.title,score:`${r.postBest}/${r.post.total}`,date:d,org:(ac?ac.name+' · ':'')+'PAC Corporation (Thailand) Co., Ltd.'};
   return `<section class="band paper"><div class="wrap"><div class="cert"><img src="${LOGO}" alt="PAC"><p class="mute" style="margin-top:18px">${esc(S().site_name)} ขอรับรองว่า</p>
    <p class="nm">${esc(A.me.name)}</p><p class="mute">${esc(A.me.department)}</p><p style="margin-top:18px">ได้ผ่านการเรียนรู้หลักสูตร</p><h2 style="margin-top:6px">${esc(c.title)}</h2>
    <p class="mute" style="margin-top:14px">คะแนนแบบทดสอบหลังเรียน ${r.postBest}/${r.post.total} · ${d}</p>
    <p class="small mute" style="margin-top:22px">${ac?esc(ac.name)+' · ':''}PAC Corporation (Thailand) Co., Ltd.</p></div>
-   <p class="small mute" style="text-align:center;margin-top:14px">บันทึกภาพหน้าจอเพื่อเก็บใบรับรอง</p></div></section>`;
+   <div class="certact"><button class="btn sm" type="button" data-act="certpdf">บันทึกเป็น PDF</button><button class="btn nv sm" type="button" data-act="certimg">บันทึกเป็นรูปภาพ</button></div><p class="small mute certnote" style="text-align:center;margin-top:10px">บันทึกเป็น PDF: ในหน้าต่างพิมพ์ ให้เลือกปลายทางเป็น "บันทึกเป็น PDF" หรือ "Save as PDF"</p></div></section>`;
 };
 V.library=()=>{
   const all=A.cfg.library||[],q=A.ui.libQ.trim().toLowerCase(),ty=d=>String(d.type||'อื่น ๆ');
@@ -847,6 +850,36 @@ function render(keepScroll){
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
+async function certPNG(d){
+  if(!d)return;
+  const W=2000,H=1414,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const v=(n,f)=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||f;
+  const OR=v('--or','#e86b1c'),BL=v('--bl','#00a8e0'),INK=v('--ink','#1b2b3d'),MU=v('--mute','#5a6a7b'),LN=v('--line','#e2e8ef');
+  const PR='Prompt,sans-serif',PL='"IBM Plex Sans Thai",sans-serif';
+  try{await Promise.all(['700 100px Prompt','600 70px Prompt','400 40px "IBM Plex Sans Thai"','500 40px "IBM Plex Sans Thai"'].map(f=>document.fonts.load(f)))}catch(_){}
+  const logo=await new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=UIIMG+'ui-pac-logo.png'});
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.save();x.globalAlpha=.12;x.lineWidth=84;
+  x.strokeStyle=OR;x.beginPath();x.arc(170,150,360,0,Math.PI*2);x.stroke();
+  x.strokeStyle=BL;x.beginPath();x.arc(W-170,H-150,360,0,Math.PI*2);x.stroke();x.restore();
+  x.strokeStyle=LN;x.lineWidth=4;x.beginPath();if(x.roundRect)x.roundRect(40,40,W-80,H-80,48);else x.rect(40,40,W-80,H-80);x.stroke();
+  x.textAlign='center';x.textBaseline='alphabetic';
+  const MAX=1640,line=(t,font,size,col,y)=>{let z=size;x.font=font.replace('#',z);while(x.measureText(t).width>MAX&&z>24){z-=4;x.font=font.replace('#',z)}x.fillStyle=col;x.fillText(t,W/2,y)};
+  const wrap=(t,font,size)=>{x.font=font.replace('#',size);if(x.measureText(t).width<=MAX)return[t];const w=String(t).split(' ');let a='',out=[];for(const p of w){const n=a?a+' '+p:p;if(x.measureText(n).width>MAX&&a){out.push(a);a=p}else a=n}out.push(a);return out.length>2?[out.slice(0,-1).join(' '),out[out.length-1]]:out};
+  let y=190;
+  if(logo){const h=170,w=logo.width*h/logo.height;x.drawImage(logo,(W-w)/2,y,w,h);y+=h}else{line('PAC','700 #px '+PR,130,OR,y+130);y+=170}
+  line(`${d.site} ขอรับรองว่า`,'400 #px '+PL,46,MU,y+=110);
+  line(d.name,'700 #px '+PR,124,OR,y+=170);
+  if(d.dept)line(d.dept,'400 #px '+PL,46,MU,y+=90);
+  line('ได้ผ่านการเรียนรู้หลักสูตร','400 #px '+PL,50,INK,y+=130);
+  const tl=wrap(d.title,'600 #px '+PR,78);y+=40;
+  for(const s of tl)line(s,'600 #px '+PR,tl.length>1?70:78,INK,y+=tl.length>1?92:104);
+  line(`คะแนนแบบทดสอบหลังเรียน ${d.score} · ${d.date}`,'400 #px '+PL,46,MU,y+=100);
+  line(d.org,'400 #px '+PL,38,MU,y+=110);
+  const b=await new Promise(r=>cv.toBlob(r,'image/png'));if(!b)throw new Error('canvas');
+  const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=`PAC-Academy-ใบรับรอง-${d.id}.png`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);
+  toast('บันทึกรูปใบรับรองแล้ว ดูได้ในโฟลเดอร์ดาวน์โหลด');
+}
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-act]');if(!t)return;
   const a=t.dataset.act;
@@ -861,6 +894,8 @@ document.addEventListener('click',async e=>{
     const c=t.dataset.c,m=t.dataset.m,was=done(c,m);t.disabled=true;
     try{const st=await call('completeModule',{courseId:c,moduleId:m,done:!was});A.me.progress=st.progress;A.me.results=st.results;if(st.feedback)A.me.feedback=st.feedback;render(true);if(!was)toast('บันทึกว่าเรียนจบบทนี้แล้ว')}catch(err){toast(err.message);t.disabled=false}
   }
+  if(a==='certpdf')window.print();
+  if(a==='certimg'){t.disabled=true;try{await certPNG(A.certData)}catch(_){toast('บันทึกรูปไม่สำเร็จ ลองแคปหน้าจอแทน')}t.disabled=false}
   if(a==='fbedit'||a==='fbcancel'){A.fb=A.fb||{};A.fb[t.dataset.c]=a==='fbedit'?{edit:true}:{};render(true)}
   if(a==='retake'){const k=t.dataset.k;delete A.review[k];A.quiz[k]={mode:'take'};A.answers[k]={};render();window.scrollTo(0,0)}
   if(a==='filter'){A.ui.filter=t.dataset.v;render(true)}
