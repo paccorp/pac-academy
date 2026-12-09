@@ -138,6 +138,19 @@ details>div{padding:0 18px 16px;color:var(--mute)}
 .qb{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
 .qb .tr{height:10px;border-radius:999px;background:var(--paper);position:relative;overflow:hidden}
 .qb .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.fbk{border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--card);margin-top:20px}
+.fbk h2{margin:0;font-size:22px}.fbk .q2{font-weight:600;margin-top:14px}
+.rates{display:flex;gap:8px;margin:10px 0 6px}
+.rate{position:relative;cursor:pointer;display:block}.rate input{position:absolute;opacity:0;width:1px;height:1px}
+.rate span{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;border:1.5px solid var(--line);font:700 20px Prompt,sans-serif;background:var(--card)}
+.rate:hover span{border-color:var(--or)}.rate input:checked+span{background:var(--or);border-color:var(--or);color:#fff}
+.rate input:focus-visible+span{outline:3px solid var(--bl);outline-offset:2px}
+.rlab{display:flex;justify-content:space-between;width:292px;max-width:100%;font-size:13px;color:var(--mute)}
+.stars{color:var(--or);letter-spacing:2px;white-space:nowrap}.stars i{font-style:normal;color:#c5ced8}
+.fbrow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;margin-top:8px}
+.fbrow .tr{height:10px;border-radius:999px;background:var(--paper);position:relative;overflow:hidden}.fbrow .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--or)}
+.fbrow span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.cmt{border-top:1px solid var(--line);padding:12px 0}.cmt:first-child{border-top:0}.cmt p{white-space:pre-wrap;margin-top:4px;overflow-wrap:anywhere}
 .cert{max-width:820px;margin:0 auto;border-radius:24px;padding:clamp(26px,5vw,54px);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);text-align:center;position:relative;overflow:hidden}
 .cert::before{content:"";position:absolute;inset:auto -120px -160px auto;width:360px;height:360px;border-radius:50%;border:34px solid var(--bl);opacity:.12}
 .cert::after{content:"";position:absolute;inset:-160px auto auto -120px;width:360px;height:360px;border-radius:50%;border:34px solid var(--or);opacity:.12}
@@ -512,7 +525,7 @@ V.c=id=>{
    ${ms.map((m,i)=>st(done(c.id,m.id)?'done':'',done(c.id,m.id)?'✓':i+1,`บทที่ ${i+1} · ${esc(m.title)}`,`${esc(m.product||'')}${m.video_length?` · วิดีโอ ${esc(m.video_length)}`:''}${r['lesson:'+m.id]?` · แบบฝึกหัด ${r['lesson:'+m.id].score}/${r['lesson:'+m.id].total}`:''}`,`<a class="btn ${done(c.id,m.id)?'gh':'nv'} sm" href="#m-${esc(m.id)}">${done(c.id,m.id)?'ทบทวน':'เรียน'}</a>`)).join('')}
    ${st((r.post?'done':'')+(!(r.pre&&all)?' lock':''),r.post?'✓':ms.length+1,'แบบทดสอบหลังเรียน',r.post?`ล่าสุด ${r.post.score}/${r.post.total} · ดีที่สุด ${best}/${r.post.total}`:(r.pre&&all?'พร้อมทำแล้ว':`เปิดเมื่อทำแบบทดสอบก่อนเรียนและเรียนครบ ${ms.length} บท`),r.pre&&all?`<a class="btn sm" href="#post-${esc(c.id)}">${r.post?'ดูผล / ทำอีกครั้ง':'เริ่มทำ'}</a>`:`<button class="btn sm" disabled>ล็อก</button>`)}
    ${st(best>=pm&&r.post?'done':'lock',best>=pm&&r.post?'✓':ms.length+2,'ใบรับรอง',best>=pm&&r.post?'ผ่านเกณฑ์แล้ว':`ผ่านแบบทดสอบหลังเรียนตั้งแต่ ${pm} ข้อ`,best>=pm&&r.post?`<a class="btn sm" href="#cert-${esc(c.id)}">ดูใบรับรอง</a>`:`<button class="btn sm" disabled>ล็อก</button>`)}
-  </ol></div></section>`;
+  </ol>${A.me&&r.post?fbBox(c.id):''}</div></section>`;
 };
 V.m=id=>{
   const m=mod(id);if(!m)return notFound();
@@ -553,6 +566,7 @@ function quizView(kind,cid,mid){
     return `<section class="band"><div class="wrap">${head}
     <div class="score" style="margin-top:20px"><span class="big">${rv.score}/${rv.total}</span><div><b>${Math.round(rv.score/rv.total*100)}%</b><p class="mute small">${mid?'อ่านคำอธิบายข้อที่พลาด แล้วลองทำชุดใหม่ได้':kind==='pre'?'ใช้เป็นคะแนนพื้นฐานเทียบกับหลังเรียน':passed?'ผ่านเกณฑ์ รับใบรับรองได้':`ยังไม่ถึงเกณฑ์ ${rv.passMark} ข้อ ทบทวนแล้วทำใหม่ได้`}</p></div>
     <div class="row" style="margin-left:auto">${mid?`<button class="btn gh" data-act="retake" data-k="${esc(key)}">ทำชุดใหม่</button>${nextM?`<a class="btn" href="#m-${esc(nextM.id)}">บทถัดไป</a>`:`<a class="btn" href="#c-${esc(cid)}">กลับไปหน้าคอร์ส</a>`}`:kind==='pre'?`<a class="btn" href="#c-${esc(cid)}">ไปเรียนบทแรก</a>`:passed?`<a class="btn" href="#cert-${esc(cid)}">ดูใบรับรอง</a><button class="btn gh" data-act="retake" data-k="${esc(key)}">ทำอีกครั้ง</button>`:`<button class="btn" data-act="retake" data-k="${esc(key)}">ทำอีกครั้ง</button>`}</div></div>
+    ${kind==='post'&&r.post?fbBox(cid):''}
     ${rv.review.map((q,i)=>`<div class="q"><h3>${i+1}. ${esc(q.question)}</h3>${q.choices.map((o,j)=>`<label class="${j===q.answer?'right':j===q.chosen?'wrong':''}"><input type="radio" disabled${j===q.chosen?' checked':''}>${esc(o)}</label>`).join('')}${q.explanation?`<p class="why">${q.chosen===q.answer?'ถูกต้อง':'เฉลย'}: ${esc(q.explanation)}</p>`:''}</div>`).join('')}
     </div></section>`;
   }
@@ -565,6 +579,20 @@ function quizView(kind,cid,mid){
   <form data-f="quiz" data-c="${esc(cid)}" data-k="${kind}" data-m="${esc(mid||'')}" data-key="${esc(key)}">${qz.questions.map((q,n)=>`<fieldset class="q"><legend style="position:absolute;left:-9999px">ข้อ ${n+1}</legend><h3>${n+1}. ${esc(q.question)}</h3>${q.choices.map((o,j)=>`<label><input type="radio" name="${esc(q.id)}" value="${j}"${ans[q.id]===j?' checked':''}>${esc(o)}</label>`).join('')}</fieldset>`).join('')}
   <div class="row" style="margin-top:20px"><button class="btn" type="submit" id="qsub">ส่งคำตอบ</button><span class="err" id="qmsg"></span></div></form>
   </div></section>`;
+}
+const RLAB=['','ควรปรับปรุง','พอใช้','ปานกลาง','ดี','ดีมาก'];
+const stars=n=>{n=Math.round(n);return `<span class="stars" aria-label="${n} จาก 5">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`};
+function fbBox(cid){
+  const mine=(A.me.feedback||{})[cid],d=(A.fb=A.fb||{})[cid]=A.fb[cid]||{};
+  if(mine&&!d.edit)return `<div class="fbk" id="fbk"><div class="row" style="justify-content:space-between"><div><h2>ขอบคุณสำหรับการประเมิน</h2><p class="mute small" style="margin-top:6px">คุณให้ ${stars(mine.rating)} <b>${mine.rating}/5</b> · ${RLAB[mine.rating]||''}</p></div><button class="btn gh sm" data-act="fbedit" data-c="${esc(cid)}">แก้ไขคำตอบ</button></div>${mine.comment?`<p class="small" style="margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(mine.comment)}</p>`:''}</div>`;
+  const rt=d.rating!==undefined?d.rating:(mine?mine.rating:0),cm=d.comment!==undefined?d.comment:(mine?mine.comment:'');
+  return `<form class="fbk" id="fbk" data-f="fb" data-c="${esc(cid)}"><h2>ประเมินคอร์สนี้</h2><p class="mute small" style="margin-top:6px">ใช้เวลาไม่ถึง 1 นาที ช่วยให้ทีมปรับปรุงคอร์สได้ตรงกับงานจริง</p>
+   <fieldset style="border:0;padding:0;margin:0"><legend class="q2" style="padding:0">ภาพรวมของคอร์สนี้ คุณให้คะแนนเท่าไร</legend>
+   <div class="rates">${[1,2,3,4,5].map(n=>`<label class="rate" title="${RLAB[n]}"><input type="radio" name="rating" value="${n}"${rt===n?' checked':''}><span>${n}</span></label>`).join('')}</div>
+   <div class="rlab"><span>1 ${RLAB[1]}</span><span>5 ${RLAB[5]}</span></div></fieldset>
+   <label class="q2" for="fbc" style="display:block;margin-top:16px">ข้อเสนอแนะ <span class="mute small" style="font-weight:400">(ไม่บังคับ)</span></label>
+   <textarea class="inp" id="fbc" maxlength="1000" style="margin-top:8px;min-height:96px" placeholder="เช่น เนื้อหาส่วนไหนนำไปใช้ได้จริง ส่วนไหนอยากให้อธิบายเพิ่ม">${esc(cm)}</textarea>
+   <div class="row" style="margin-top:14px"><button class="btn" type="submit" id="fbsub">${mine?'บันทึกการแก้ไข':'ส่งแบบประเมิน'}</button>${mine?`<button class="btn gh" type="button" data-act="fbcancel" data-c="${esc(cid)}">ยกเลิก</button>`:''}<span class="err" id="fbmsg" style="margin:0">${esc(d.err||'')}</span></div></form>`;
 }
 async function loadQuiz(cid,kind,mid){
   const key=cid+':'+(mid?'lesson:'+mid:kind);A.quiz[key]={mode:'take',questions:null,loading:true};
@@ -657,7 +685,7 @@ V.report=()=>{
    <div class="tile"><b>${both.length?aPre+'→'+aPost+'%':'—'}</b><span>คะแนนเฉลี่ยก่อน→หลังเรียน (${both.length} คนที่ทำครบ)</span></div>
    <div class="tile"><b>${comp}</b><span>เรียนครบทุกบท</span></div>
    <div class="tile"><b>${passed}</b><span>ผ่านเกณฑ์ ${R.passMark}/${R.total} รับใบรับรอง</span></div></div>
-  ${rows.length?`<div class="sec"><div class="row" style="justify-content:space-between"><h2>รายชื่อผู้เรียน</h2><button class="btn gh sm" data-act="csv">คัดลอกเป็น CSV</button></div><p class="small mute" id="csvmsg"></p>
+  ${rows.length?`${fbReport(R)}<div class="sec"><div class="row" style="justify-content:space-between"><h2>รายชื่อผู้เรียน</h2><button class="btn gh sm" data-act="csv">คัดลอกเป็น CSV</button></div><p class="small mute" id="csvmsg"></p>
   <div class="tbl" style="margin-top:12px"><table class="stack"><thead><tr><th>ชื่อ</th><th>ฝ่าย</th><th class="r">ก่อนเรียน</th><th class="r">หลังเรียน (ดีที่สุด)</th><th class="r">เปลี่ยนแปลง</th><th class="r">บทที่จบ</th><th>สถานะ</th></tr></thead><tbody>
   ${rows.map(x=>{const pre=x.pre_score,po=x.post_best;return `<tr><td>${esc(x.name||who(x.email))}<div class="small mute">${esc(who(x.email))}</div></td><td>${esc(x.department)}</td><td class="r">${pre===''?'—':pre+'/'+x.total}</td><td class="r">${po===''?'—':po+'/'+x.total}</td><td class="r">${pre!==''&&po!==''?(po-pre>=0?'+':'')+(po-pre):'—'}</td><td class="r">${x.modules_done}/${x.modules_total}</td><td>${x.passed?'<span class="chip ok">ผ่าน</span>':x.post_latest!==''?'<span class="chip wait">ยังไม่ผ่าน</span>':'<span class="chip">กำลังเรียน</span>'}</td></tr>`}).join('')}
   </tbody></table></div></div>
@@ -667,6 +695,21 @@ V.report=()=>{
   :`<div class="note" style="margin-top:20px">ยังไม่มีผู้เรียนเริ่มเรียนคอร์สนี้ ส่งลิงก์ระบบให้ผู้เรียนนำร่อง แล้วรายชื่อจะขึ้นที่นี่</div>`}
   </div></section>`;
 };
+function fbReport(R){
+  const F=R.feedback||{count:0,dist:[0,0,0,0,0],byDept:[],comments:[]};
+  const head=`<h2>แบบประเมินท้ายคอร์ส</h2><p class="mute small">ผู้เรียนให้คะแนน 1–5 และข้อเสนอแนะ หลังทำแบบทดสอบหลังเรียน · ข้อมูลเดียวกับชีต Feedback ใน Google Sheet</p>`;
+  if(!F.count)return `<div class="sec" id="fbrep">${head}<div class="note">ยังไม่มีผู้ประเมินคอร์สนี้ แบบประเมินจะขึ้นให้ผู้เรียนหลังทำแบบทดสอบหลังเรียน</div></div>`;
+  const mx=Math.max(...F.dist,1),dm=Math.max(...F.byDept.map(x=>x.count),1);
+  return `<div class="sec" id="fbrep">${head}
+  <div class="score" style="margin-top:12px"><span class="big">${F.avg.toFixed(1)}</span><div style="flex:1 1 160px;min-width:0"><div style="font-size:22px">${stars(F.avg)}</div><p class="mute small">คะแนนเฉลี่ยจาก 5 · ประเมินแล้ว ${F.count} คน${R.postCount?` จาก ${R.postCount} คนที่ทำแบบทดสอบหลังเรียน (${Math.round(F.count/R.postCount*100)}%)`:''}</p></div></div>
+  <div class="cols2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;margin-top:18px">
+   <div><h3>การกระจายคะแนน</h3>${[5,4,3,2,1].map(n=>`<div class="fbrow"><span>${n} · ${RLAB[n]}</span><div class="tr"><i style="width:${F.dist[n-1]/mx*100}%"></i></div><span>${F.dist[n-1]} คน</span></div>`).join('')}</div>
+   <div><h3>รายฝ่าย</h3>${F.byDept.map(x=>`<div class="fbrow"><span title="${esc(x.department)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.department)}</span><div class="tr"><i style="width:${x.avg/5*100}%;background:var(--bl)"></i></div><span><b style="color:var(--ink)">${x.avg.toFixed(1)}</b> · ${x.count} คน</span></div>`).join('')}</div>
+  </div>
+  <h3 style="margin-top:24px">ข้อเสนอแนะ (${F.comments.length})</h3>
+  ${F.comments.length?`<div class="tbl" style="padding:4px 18px;margin-top:10px">${F.comments.map(x=>`<div class="cmt"><div class="row" style="gap:8px">${stars(x.rating)}<span class="small mute">${esc(x.name||who(x.email))} · ${esc(x.department)} · ${x.at?new Date(x.at).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):''}</span></div><p>${esc(x.comment)}</p></div>`).join('')}</div>`:`<p class="mute small" style="margin-top:6px">ยังไม่มีผู้เขียนข้อเสนอแนะ</p>`}
+  </div>`;
+}
 async function loadReport(){
   A.report={loading:true,courseId:A.reportCourse};
   try{A.report=await call('adminReport',{courseId:A.reportCourse||''});A.reportCourse=A.report.courseId}catch(e){A.report={error:e.message,courseId:A.reportCourse}}
@@ -812,12 +855,13 @@ document.addEventListener('click',async e=>{
   if(a==='login')openLogin(cur());
   if(a==='toemail'){DLG.step='email';DLG.err='';drawDlg();focusDlg()}
   if(a==='lback'){DLG.step='email';DLG.err='';drawDlg();focusDlg()}
-  if(a==='logout'){try{await call('logout')}catch(_){}setToken('');A.me=null;A.review={};A.quiz={};DLG.ident='';DLG.email='';closeDlg();await load().catch(()=>{});render();toast('ออกจากระบบแล้ว')}
+  if(a==='logout'){try{await call('logout')}catch(_){}setToken('');A.me=null;A.review={};A.quiz={};A.fb={};A.report=null;A.reportCourse=undefined;DLG.ident='';DLG.email='';closeDlg();await load().catch(()=>{});render();toast('ออกจากระบบแล้ว')}
   if(a==='done'){
     if(!needLogin())return;
     const c=t.dataset.c,m=t.dataset.m,was=done(c,m);t.disabled=true;
-    try{const st=await call('completeModule',{courseId:c,moduleId:m,done:!was});A.me.progress=st.progress;A.me.results=st.results;render(true);if(!was)toast('บันทึกว่าเรียนจบบทนี้แล้ว')}catch(err){toast(err.message);t.disabled=false}
+    try{const st=await call('completeModule',{courseId:c,moduleId:m,done:!was});A.me.progress=st.progress;A.me.results=st.results;if(st.feedback)A.me.feedback=st.feedback;render(true);if(!was)toast('บันทึกว่าเรียนจบบทนี้แล้ว')}catch(err){toast(err.message);t.disabled=false}
   }
+  if(a==='fbedit'||a==='fbcancel'){A.fb=A.fb||{};A.fb[t.dataset.c]=a==='fbedit'?{edit:true}:{};render(true)}
   if(a==='retake'){const k=t.dataset.k;delete A.review[k];A.quiz[k]={mode:'take'};A.answers[k]={};render();window.scrollTo(0,0)}
   if(a==='filter'){A.ui.filter=t.dataset.v;render(true)}
   if(a==='libt'){A.ui.libT=t.dataset.v;render(true)}
@@ -825,7 +869,7 @@ document.addEventListener('click',async e=>{
   if(a==='reload-report'){A.report=null;render(true)}
   if(a==='csv'){
     const R=A.report,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-    const csv=['อีเมล/รหัส,ชื่อ,ฝ่าย,ก่อนเรียน,หลังเรียนล่าสุด,หลังเรียนดีที่สุด,คะแนนเต็ม,บทที่จบ,จำนวนบท,ผ่านเกณฑ์'].concat((R.rows||[]).map(x=>[who(x.email),x.name,x.department,x.pre_score,x.post_latest,x.post_best,x.total,x.modules_done,x.modules_total,x.passed?'ผ่าน':''].map(q).join(','))).join('\n');
+    const csv=['อีเมล/รหัส,ชื่อ,ฝ่าย,ก่อนเรียน,หลังเรียนล่าสุด,หลังเรียนดีที่สุด,คะแนนเต็ม,บทที่จบ,จำนวนบท,ผ่านเกณฑ์,คะแนนประเมิน (1-5)'].concat((R.rows||[]).map(x=>[who(x.email),x.name,x.department,x.pre_score,x.post_latest,x.post_best,x.total,x.modules_done,x.modules_total,x.passed?'ผ่าน':'',x.rating??''].map(q).join(','))).join('\n');
     try{await navigator.clipboard.writeText(csv);$('#csvmsg').textContent='คัดลอกแล้ว วางใน Excel หรือ Google Sheets ได้เลย'}catch(err){$('#csvmsg').textContent='คัดลอกอัตโนมัติไม่ได้ เปิด Google Sheet ชีต Report แทน'}
   }
   if(a==='sync'){t.disabled=true;try{const r=await call('adminSyncMedia');A.cfg.media=r.media;A.adm.info.media=r.media;toast('ซิงก์แล้ว '+r.count+' ไฟล์');render(true)}catch(err){toast(err.message);t.disabled=false}}
@@ -849,8 +893,16 @@ document.addEventListener('submit',async e=>{
     qz.questions.forEach(q=>{const el=e.target.querySelector(`input[name="${CSS.escape(q.id)}"]:checked`);if(el)answers[q.id]=Number(el.value);else miss++});
     if(miss){$('#qmsg').textContent='ยังตอบไม่ครบ '+miss+' ข้อ';return}
     const b=$('#qsub');b.disabled=true;b.textContent='กำลังส่ง…';
-    try{const r=await call('submitQuiz',{courseId:cid,kind,moduleId:mid,answers});A.me.progress=r.state.progress;A.me.results=r.state.results;A.review[key]=r;A.quiz[key]=null;A.answers[key]={};render();window.scrollTo(0,0)}
+    try{const r=await call('submitQuiz',{courseId:cid,kind,moduleId:mid,answers});A.me.progress=r.state.progress;A.me.results=r.state.results;if(r.state.feedback)A.me.feedback=r.state.feedback;A.review[key]=r;A.quiz[key]=null;A.answers[key]={};render();window.scrollTo(0,0)}
     catch(err){$('#qmsg').textContent=err.message;b.disabled=false;b.textContent='ส่งคำตอบ'}
+  }
+  if(f==='fb'){
+    const fm=e.target,cid=fm.dataset.c,d=(A.fb=A.fb||{})[cid]=A.fb[cid]||{},el=fm.querySelector('input[name=rating]:checked');
+    d.rating=el?Number(el.value):0;d.comment=$('#fbc').value;
+    if(!d.rating){$('#fbmsg').textContent='เลือกคะแนน 1 ถึง 5 ก่อนส่ง';return}
+    const b=$('#fbsub');b.disabled=true;b.textContent='กำลังส่ง…';$('#fbmsg').textContent='';
+    try{const st=await call('submitFeedback',{courseId:cid,rating:d.rating,comment:d.comment});A.me.progress=st.progress;A.me.results=st.results;A.me.feedback=st.feedback||{};A.fb[cid]={};render(true);toast('บันทึกแบบประเมินแล้ว ขอบคุณ')}
+    catch(err){$('#fbmsg').textContent=err.message;b.disabled=false;b.textContent=d.edit?'บันทึกการแก้ไข':'ส่งแบบประเมิน'}
   }
   if(f==='admin'){
     const row=collectForm(),b=$('#asave');b.disabled=true;$('#aerr').textContent='';
@@ -859,12 +911,14 @@ document.addEventListener('submit',async e=>{
   }
 });
 document.addEventListener('change',e=>{
+  if(e.target.name==='rating'){const fm=e.target.closest('form[data-f=fb]');if(fm){const d=(A.fb=A.fb||{})[fm.dataset.c]=A.fb[fm.dataset.c]||{};d.rating=Number(e.target.value);const m=$('#fbmsg');if(m)m.textContent=''}}
   if(e.target.name&&e.target.closest('form[data-f=quiz]')){const fm=e.target.closest('form'),key=fm.dataset.key;(A.answers[key]=A.answers[key]||{})[e.target.name]=Number(e.target.value)}
   if(e.target.id==='upAny'&&e.target.files[0])uploadFile(e.target.files[0],null);
   if(e.target.dataset.up&&e.target.files[0])uploadFile(e.target.files[0],e.target.dataset.up);
   if(e.target.id==='repc'){A.reportCourse=e.target.value;A.report=null;render(true)}
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='fbc'){const fm=e.target.closest('form[data-f=fb]');if(fm){const d=(A.fb=A.fb||{})[fm.dataset.c]=A.fb[fm.dataset.c]||{};d.comment=e.target.value}}
   if(e.target.id==='cop'){A.ui.cop=Number(e.target.value);drawCop()}
   if(['faqq','libq','admq'].includes(e.target.id)){
     const id=e.target.id,pos=e.target.selectionStart;
