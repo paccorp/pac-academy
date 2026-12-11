@@ -412,18 +412,21 @@ function meChip(){
   $('#meName').textContent=m?(m.name||who(m.email)):LG();
   $('#meIni').textContent=m?((m.name||m.email).trim()[0]||'?').toUpperCase():'?';
 }
-const DLG={step:'email',email:'',err:'',busy:false,name:undefined,dept:undefined};
-function openLogin(next){if(next)A.pending=next;DLG.name=DLG.dept=undefined;DLG.step=A.me&&!A.me.name?'profile':NAMEMODE()?'reg':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
-function openAccount(){DLG.name=DLG.dept=undefined;DLG.step=A.me?'account':NAMEMODE()?'reg':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
+const DLG={step:'email',email:'',err:'',busy:false,name:undefined,dept:undefined,div:undefined};
+function openLogin(next){if(next)A.pending=next;DLG.name=DLG.dept=DLG.div=undefined;DLG.step=A.me&&!A.me.name?'profile':NAMEMODE()?'reg':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
+function openAccount(){DLG.name=DLG.dept=DLG.div=undefined;DLG.step=A.me?'account':NAMEMODE()?'reg':'email';DLG.err='';drawDlg();$('#dlg').hidden=false;focusDlg()}
 function closeDlg(){$('#dlg').hidden=true}
 function focusDlg(){setTimeout(()=>{const f=$('#dlgBox input,#dlgBox select');if(f)f.focus()},40)}
 function drawDlg(){
   const st=S(),b=$('#dlgBox'),busy=DLG.busy?' disabled':'';
   // keep what the learner typed when the form is redrawn (busy state, or an error from the server)
   const nm=DLG.name!==undefined?DLG.name:(A.me&&A.me.name||''),dp=DLG.dept!==undefined?DLG.dept:(A.me&&A.me.department);
-  const deps=(st.departments||[]).map(d=>`<option${dp===d?' selected':''}>${esc(d)}</option>`).join('');
+  const divs=st.divisions||[],code=v=>(String(v||'').match(/^\d+/)||[''])[0],inDiv=(d,v)=>!!code(v)&&code(d).startsWith(code(v));
+  const dv=divs.length?(DLG.div!==undefined?DLG.div:(divs.find(v=>inDiv(dp,v))||'')):'';
+  const opt=(list,cur)=>list.map(d=>`<option${cur===d?' selected':''}>${esc(d)}</option>`).join('');
+  const deps=divs.length?(dv?opt((st.departments||[]).filter(d=>inDiv(d,dv)),dp):`<option value="">เลือกฝ่ายก่อน</option>`):opt(st.departments||[],dp);
   const profileForm=`<label for="pName">ชื่อ-นามสกุล</label><input class="inp" id="pName" maxlength="80" autocomplete="name" value="${esc(nm)}">
-    <label for="pDept">ฝ่าย</label><select class="inp" id="pDept">${deps}</select>`;
+    ${divs.length?`<label for="pDiv">ฝ่าย</label><select class="inp" id="pDiv">${dv?'':'<option value="">เลือกฝ่าย</option>'}${opt(divs,dv)}</select><label for="pDept">แผนก</label>`:`<label for="pDept">ฝ่าย</label>`}<select class="inp" id="pDept">${deps}</select>`;
   if(DLG.step==='reg')b.innerHTML=`<form data-f="reg"><h2 style="font-size:24px">ลงทะเบียนเข้าเรียน</h2>
     <p class="mute small" style="margin-top:6px">กรอกครั้งเดียว เครื่องนี้จะจำไว้ ถ้าเปลี่ยนเครื่องให้กรอก${esc(st.id_label||'เบอร์มือถือ')}และชื่อเดิม ระบบจะดึงผลการเรียนเดิมกลับมา</p>${profileForm}
     <label for="pId">${esc(st.id_label||'เบอร์มือถือ')}</label><input class="inp" id="pId" maxlength="40" required value="${esc(DLG.ident||'')}"${st.id_type==='code'?' autocomplete="off"':' type="tel" inputmode="tel" autocomplete="tel" placeholder="08x-xxx-xxxx"'}>
@@ -616,9 +619,9 @@ V.cert=id=>{
   if(!A.me||!r.post||(r.postBest||0)<pm)return `<section class="band"><div class="wrap"><h1>ใบรับรอง</h1><p class="mute" style="margin:12px 0 20px">ผ่านแบบทดสอบหลังเรียนตั้งแต่ ${pm}/${c.quiz_count} ข้อ เพื่อรับใบรับรอง</p><a class="btn" href="#c-${esc(id)}">ไปหน้าคอร์ส</a></div></section>`;
   const d=new Date(r.passAt||r.post.at||Date.now()).toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
   const ac=(A.cfg.academies||[]).find(a=>String(a.id)===String(c.academy_id));
-  A.certData={id:c.id,site:S().site_name,name:A.me.name,dept:A.me.department,title:c.title,score:`${r.postBest}/${r.post.total}`,date:d,org:(ac?ac.name+' · ':'')+'PAC Corporation (Thailand) Co., Ltd.'};
+  A.certData={id:c.id,site:S().site_name,name:A.me.name,dept:String(A.me.department||'').replace(/^\d+\s*-\s*/,''),title:c.title,score:`${r.postBest}/${r.post.total}`,date:d,org:(ac?ac.name+' · ':'')+'PAC Corporation (Thailand) Co., Ltd.'};
   return `<section class="band paper"><div class="wrap"><div class="cert"><img src="${LOGO}" alt="PAC"><p class="mute" style="margin-top:18px">${esc(S().site_name)} ขอรับรองว่า</p>
-   <p class="nm">${esc(A.me.name)}</p><p class="mute">${esc(A.me.department)}</p><p style="margin-top:18px">ได้ผ่านการเรียนรู้หลักสูตร</p><h2 style="margin-top:6px">${esc(c.title)}</h2>
+   <p class="nm">${esc(A.me.name)}</p><p class="mute">${esc(A.certData.dept)}</p><p style="margin-top:18px">ได้ผ่านการเรียนรู้หลักสูตร</p><h2 style="margin-top:6px">${esc(c.title)}</h2>
    <p class="mute" style="margin-top:14px">คะแนนแบบทดสอบหลังเรียน ${r.postBest}/${r.post.total} · ${d}</p>
    <p class="small mute" style="margin-top:22px">${ac?esc(ac.name)+' · ':''}PAC Corporation (Thailand) Co., Ltd.</p></div>
    <div class="certact"><button class="btn sm" type="button" data-act="certpdf">บันทึกเป็น PDF</button><button class="btn nv sm" type="button" data-act="certimg">บันทึกเป็นรูปภาพ</button></div><p class="small mute certnote" style="text-align:center;margin-top:10px">บันทึกเป็น PDF: ในหน้าต่างพิมพ์ ให้เลือกปลายทางเป็น "บันทึกเป็น PDF" หรือ "Save as PDF"</p></div></section>`;
@@ -950,6 +953,7 @@ document.addEventListener('change',e=>{
   if(e.target.name&&e.target.closest('form[data-f=quiz]')){const fm=e.target.closest('form'),key=fm.dataset.key;(A.answers[key]=A.answers[key]||{})[e.target.name]=Number(e.target.value)}
   if(e.target.id==='upAny'&&e.target.files[0])uploadFile(e.target.files[0],null);
   if(e.target.dataset.up&&e.target.files[0])uploadFile(e.target.files[0],e.target.dataset.up);
+  if(e.target.id==='pDiv'){DLG.div=e.target.value;DLG.dept='';const n=$('#pName'),i=$('#pId');if(n)DLG.name=n.value;if(i)DLG.ident=i.value.trim();drawDlg();const d=$('#pDept');if(d)d.focus()}
   if(e.target.id==='repc'){A.reportCourse=e.target.value;A.report=null;render(true)}
 });
 document.addEventListener('input',e=>{
