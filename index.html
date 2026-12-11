@@ -217,6 +217,11 @@ a.cc:hover{transform:translateY(-3px)}
 .lside button:hover{background:var(--paper);color:var(--ink)}
 .lside button.on{background:var(--navy);color:#fff}
 .lside button span{font-size:13px;opacity:.8}
+.ltype{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ltype button{min-height:34px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}
+.ltype button span{font-size:12.5px;opacity:.75}
+.ltype button:hover{color:var(--ink)}
+.ltype button.on{background:var(--paper);border-color:var(--ink);color:var(--ink)}
 .drow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line)}
 .drow small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
 .dic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font:700 13px Prompt,sans-serif;color:#fff;background:#7d8c9b}
@@ -626,16 +631,27 @@ V.cert=id=>{
    <p class="small mute" style="margin-top:22px">${ac?esc(ac.name)+' · ':''}PAC Corporation (Thailand) Co., Ltd.</p></div>
    <div class="certact"><button class="btn sm" type="button" data-act="certpdf">บันทึกเป็น PDF</button><button class="btn nv sm" type="button" data-act="certimg">บันทึกเป็นรูปภาพ</button></div><p class="small mute certnote" style="text-align:center;margin-top:10px">บันทึกเป็น PDF: ในหน้าต่างพิมพ์ ให้เลือกปลายทางเป็น "บันทึกเป็น PDF" หรือ "Save as PDF"</p></div></section>`;
 };
+// Library: left menu = Academy (from the number at the start of "location"), chips = file type.
+// LIB_DEPT: department codes whose learners see that Academy first (the code each department starts with).
+const LIB_DEPT={a2:['051','052'],a3:['053'],a4:['031','033','042'],a5:['02','041'],a7:['032'],a8:['026'],a9:['071'],a11:['071'],a12:['06']};
 V.library=()=>{
   const all=A.cfg.library||[],q=A.ui.libQ.trim().toLowerCase(),ty=d=>String(d.type||'อื่น ๆ');
-  const types=['ทั้งหมด'].concat([...new Set(all.map(ty))]),T=types.includes(A.ui.libT)?A.ui.libT:'ทั้งหมด';
-  const rows=all.filter(d=>(T==='ทั้งหมด'||ty(d)===T)&&(!q||[d.title,d.type,d.location].join(' ').toLowerCase().includes(q)));
+  const acs=A.cfg.academies||[],aid=d=>{const m=String(d.location||'').match(/^\s*(\d+)\./);return m?'a'+m[1]:''};
+  const aname=id=>{const a=acs.find(x=>String(x.id)===id);return a?String(a.name).replace(/\s*Academy$/,''):'อื่น ๆ'};
+  const ids=[...new Set(all.map(aid))].sort((x,y)=>(parseInt(x.slice(1))||99)-(parseInt(y.slice(1))||99));
+  const who=String((A.me&&A.me.email)||'');if(A.ui.libA===undefined||A.ui.libWho!==who){A.ui.libWho=who;const dc=String((A.me&&A.me.department)||'').match(/^\d+/);A.ui.libA=(dc&&ids.find(id=>(LIB_DEPT[id]||[]).some(p=>dc[0].startsWith(p))))||''}
+  const AC=ids.includes(A.ui.libA)?A.ui.libA:'',inA=all.filter(d=>!AC||aid(d)===AC);
+  const types=['ทั้งหมด'].concat([...new Set(inA.map(ty))]),T=types.includes(A.ui.libT)?A.ui.libT:'ทั้งหมด';
+  const rows=inA.filter(d=>(T==='ทั้งหมด'||ty(d)===T)&&(!q||[d.title,d.type,d.location].join(' ').toLowerCase().includes(q)));
+  const loc=d=>AC?String(d.location||'').replace(/^[^/]*\/\s*/,'').replace(/^\s*\d+\.[^·]*?(·|$)/,'$1').replace(/^\s*·\s*/,''):String(d.location||'');
   const ic=t=>({'PDF':['pdf','PDF'],'วิดีโอ':['vid','▶'],'สไลด์':['sl','สไลด์'],'รูปภาพ':['img','รูป']})[t]||['',esc(t.slice(0,4))];
+  const btn=(id,label,n)=>`<button type="button" class="${AC===id?'on':''}" data-act="liba" data-v="${esc(id)}" aria-pressed="${AC===id}">${esc(label)}<span>${n}</span></button>`;
   return `<section class="band"><div class="wrap"><h1>คลังความรู้</h1>
-  <p class="mute" style="margin:12px 0 0;max-width:48em">เอกสาร วิดีโอ และสื่อประกอบการเรียน ${all.length} รายการ พร้อมตำแหน่งจัดเก็บในโครงสร้าง 14 Academy</p>
-  <div class="lib"><div class="lside" role="group" aria-label="กรองตามประเภท">${types.map(t=>`<button type="button" class="${T===t?'on':''}" data-act="libt" data-v="${esc(t)}" aria-pressed="${T===t}">${esc(t)}<span>${t==='ทั้งหมด'?all.length:all.filter(d=>ty(d)===t).length}</span></button>`).join('')}</div>
+  <p class="mute" style="margin:12px 0 0;max-width:48em">เอกสาร วิดีโอ และสื่อประกอบการเรียน ${all.length} รายการ จัดตาม Academy ของแต่ละฝ่าย</p>
+  <div class="lib"><div class="lside" role="group" aria-label="เลือก Academy">${btn('','ทั้งหมด',all.length)}${ids.map(id=>btn(id,aname(id),all.filter(d=>aid(d)===id).length)).join('')}</div>
   <div><input class="search" id="libq" type="search" placeholder="ค้นหาเอกสาร เช่น Pooltemper, โบรชัวร์, ติดตั้ง" value="${esc(A.ui.libQ)}" aria-label="ค้นหาเอกสาร">
-  <div style="margin-top:8px">${rows.map(d=>{const [k,l]=ic(ty(d));return `<div class="drow"><span class="dic ${k}" aria-hidden="true">${l}</span><div>${esc(d.title)}<small>${esc(ty(d))} · ${esc(d.location)}</small></div>${/^https:\/\//.test(String(d.link||''))?`<a class="btn gh sm" href="${esc(d.link)}" target="_blank" rel="noopener">เปิด</a>`:''}</div>`}).join('')||'<p class="mute" style="padding:18px 4px">ไม่พบเอกสารที่ตรงกับคำค้น</p>'}</div></div></div>
+  ${types.length>2?`<div class="ltype" role="group" aria-label="กรองตามชนิดไฟล์">${types.map(t=>`<button type="button" class="${T===t?'on':''}" data-act="libt" data-v="${esc(t)}" aria-pressed="${T===t}">${esc(t)} <span>${t==='ทั้งหมด'?inA.length:inA.filter(d=>ty(d)===t).length}</span></button>`).join('')}</div>`:''}
+  <div style="margin-top:8px">${rows.map(d=>{const [k,l]=ic(ty(d)),w=loc(d);return `<div class="drow"><span class="dic ${k}" aria-hidden="true">${l}</span><div>${esc(d.title)}<small>${esc(ty(d))}${w?' · '+esc(w):''}</small></div>${/^https:\/\//.test(String(d.link||''))?`<a class="btn gh sm" href="${esc(d.link)}" target="_blank" rel="noopener">เปิด</a>`:''}</div>`}).join('')||'<p class="mute" style="padding:18px 4px">ไม่พบเอกสารที่ตรงกับคำค้น</p>'}</div></div></div>
   </div></section>`;
 };
 const PICKQ=[
@@ -903,6 +919,7 @@ document.addEventListener('click',async e=>{
   if(a==='retake'){const k=t.dataset.k;delete A.review[k];A.quiz[k]={mode:'take'};A.answers[k]={};render();window.scrollTo(0,0)}
   if(a==='filter'){A.ui.filter=t.dataset.v;render(true)}
   if(a==='libt'){A.ui.libT=t.dataset.v;render(true)}
+  if(a==='liba'){A.ui.libA=t.dataset.v;A.ui.libT='ทั้งหมด';render(true)}
   if(a==='pick'){const k=t.dataset.k;A.ui.pick[k]=t.dataset.v;if(k==='use'){delete A.ui.pick.ac;delete A.ui.pick.space}if(k==='ac')delete A.ui.pick.space;render(true)}
   if(a==='reload-report'){A.report=null;render(true)}
   if(a==='csv'){
